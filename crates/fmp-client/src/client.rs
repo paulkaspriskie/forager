@@ -10,7 +10,7 @@
 use std::time::Duration;
 use reqwest::Client;
 use serde::de::DeserializeOwned;
-use crate::types::{Quote, Ratios};
+use crate::types::{Quote, Ratios, SearchResult};
 
 /// Base URL for FMP's `stable` endpoints. Paths are appended to this.
 const BASE: &str = "https://financialmodelingprep.com/stable";
@@ -163,5 +163,18 @@ impl FmpClient {
             )
             .await?;
         if v.is_empty() { Err(FmpError::NotFound) } else { Ok(v) }
+    }
+
+    /// Searches for symbols using FMP's `/search-symbol` endpoint.
+    pub async fn search_symbols(
+      &self,
+      query: &str,
+      limit: u32,
+    ) -> Result<Vec<SearchResult>, FmpError> {
+      self.get(
+          "search-symbol",
+          &[("query", query), ("limit", &limit.to_string())],
+      )
+      .await
     }
 }

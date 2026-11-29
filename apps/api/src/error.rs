@@ -33,6 +33,10 @@ pub enum AppError {
     #[error("invalid symbol")]
     BadSymbol,
 
+    /// The search query is empty or exceeds the allowed length.
+    #[error("invalid search query")]
+    BadQuery,
+
     /// FMP has no data for a ticker that was otherwise well-formed.
     #[error("symbol not found")]
     NotFound,
@@ -87,9 +91,9 @@ impl From<Arc<FmpError>> for AppError {
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
         let status = match self {
-            AppError::BadSymbol => StatusCode::BAD_REQUEST,
-            AppError::NotFound => StatusCode::NOT_FOUND,
-            AppError::Upstream => StatusCode::BAD_GATEWAY,
+          AppError::BadSymbol | AppError::BadQuery => StatusCode::BAD_REQUEST,
+          AppError::NotFound => StatusCode::NOT_FOUND,
+          AppError::Upstream => StatusCode::BAD_GATEWAY,
         };
         (status, Json(serde_json::json!({ "error": self.to_string() }))).into_response()
     }

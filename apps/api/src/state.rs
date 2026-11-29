@@ -5,7 +5,11 @@
 //! `with_state`.
 
 use std::sync::Arc;
-use crate::services::{fundamentals::FundamentalsService, market::MarketService};
+use crate::services::{
+  fundamentals::FundamentalsService,
+  market::MarketService,
+  search::SearchService,
+};
 
 /// State shared by all request handlers.
 ///
@@ -43,4 +47,7 @@ pub struct AppState {
     pub market: Arc<MarketService>,
     /// Company financial ratios. Long-lived cache (6 hours).
     pub fundamentals: Arc<FundamentalsService>,
+
+    /// Ticker and company search results. Short-lived cache (15 minutes).
+    pub search: Arc<SearchService>,
 }

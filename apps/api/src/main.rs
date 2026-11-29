@@ -66,7 +66,11 @@ mod symbol;
 
 use std::sync::Arc;
 use fmp_client::FmpClient;
-use services::{fundamentals::FundamentalsService, market::MarketService};
+use services::{
+  fundamentals::FundamentalsService,
+  market::MarketService,
+  search::SearchService,
+};
 use state::AppState;
 use tower_http::trace::TraceLayer;
 
@@ -110,8 +114,9 @@ async fn main() -> anyhow::Result<()> {
     let fmp = FmpClient::new(api_key);
 
     let state = AppState {
-        market: Arc::new(MarketService::new(fmp.clone())),
-        fundamentals: Arc::new(FundamentalsService::new(fmp)),
+      market: Arc::new(MarketService::new(fmp.clone())),
+      fundamentals: Arc::new(FundamentalsService::new(fmp.clone())),
+      search: Arc::new(SearchService::new(fmp)),
     };
 
     let app = routes::api().with_state(state).layer(TraceLayer::new_for_http());
