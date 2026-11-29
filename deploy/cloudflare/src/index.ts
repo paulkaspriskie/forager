@@ -37,10 +37,18 @@ export class ForagerApi extends DurableObject<Env> {
 
   private async startAndWaitForPort(): Promise<void> {
     const container = this.ctx.container!;
-  
+    const image = container.images.base;
+
+    // Restart the container when a new image has been deployed.
+    const info = await container.inspect();
+
+    if (info && info.image !== "" && info.image !== image) {
+      await container.destroy("Deploying updated image");
+    }
+
     if (!container.running) {
       await container.start({
-        image: container.images.base,
+        image,
         instance: "lite",
         enableInternet: true,
         env: {
@@ -49,29 +57,30 @@ export class ForagerApi extends DurableObject<Env> {
         },
       });
     }
-  
+
     await container.setInactivityTimeout(INACTIVITY_TIMEOUT_MS);
-  
+
     const port = container.getTcpPort(PORT);
-  
+
     for (let attempt = 0; attempt < 100; attempt++) {
       try {
         const res = await port.fetch("http://container/api/health", {
           signal: AbortSignal.timeout(1000),
         });
-  
+
         await res.body?.cancel();
-  
+
         if (res.ok) return;
       } catch {
         // Container may still be starting.
       }
-  
+
       await scheduler.wait(200);
     }
-  
+
     throw new Error(`Container did not become ready on port ${PORT}`);
   }
+
 }
 
 export default {
