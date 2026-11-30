@@ -5,10 +5,10 @@
 //! identical requests (several browser tabs, or a frontend polling on an
 //! interval) but short enough that the data still feels live.
 
-use std::{sync::Arc, time::Duration};
+use crate::{error::AppError, symbol::Symbol};
 use fmp_client::{FmpClient, FmpError, Quote};
 use moka::future::Cache;
-use crate::{error::AppError, symbol::Symbol};
+use std::{sync::Arc, time::Duration};
 
 /// Fetches and caches market data from FMP.
 ///

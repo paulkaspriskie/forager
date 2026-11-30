@@ -6,24 +6,14 @@
 //! [`FundamentalsService`](crate::services::fundamentals::FundamentalsService).
 //! Caching and upstream calls happen there, not here.
 
-use std::sync::Arc;
-use axum::{extract::{Path, Query, State}, routing::get, Json, Router};
+use crate::{error::AppError, state::AppState, symbol::Symbol};
+use axum::{
+    extract::{Path, State},
+    routing::get,
+    Json, Router,
+};
 use fmp_client::Ratios;
-use serde::Deserialize;
-use crate::{error::AppError, services::fundamentals::Period, state::AppState, symbol::Symbol};
-
-/// Query-string parameters for the ratios endpoint.
-///
-/// Both fields are optional; defaults are applied in the handler.
-#[derive(Deserialize)]
-struct RatiosQuery {
-    /// Reporting period: `annual` or `quarter`. Defaults to `annual`.
-    period: Option<Period>,
-    /// Number of reporting periods to return. Defaults to `5`. The service
-    /// clamps this to `1..=20`, so out-of-range values are adjusted rather
-    /// than rejected.
-    limit: Option<u32>,
-}
+use std::sync::Arc;
 
 /// Builds the router for fundamentals routes.
 ///
@@ -84,12 +74,10 @@ pub fn router() -> Router<AppState> {
 async fn get_ratios(
     State(s): State<AppState>,
     Path(raw): Path<String>,
-    Query(q): Query<RatiosQuery>,
 ) -> Result<Json<Arc<Vec<Ratios>>>, AppError> {
     let symbol = Symbol::parse(&raw).ok_or(AppError::BadSymbol)?;
-    let data = s
-        .fundamentals
-        .ratios(&symbol, q.period.unwrap_or(Period::Annual), q.limit.unwrap_or(5))
-        .await?;
+
+    let data = s.fundamentals.ratios(&symbol).await?;
+
     Ok(Json(data))
 }

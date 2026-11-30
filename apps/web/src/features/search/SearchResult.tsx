@@ -54,8 +54,8 @@ export default function SearchResult() {
         data.map((item, index) => (
           <div key={index}>
             <h2>{item.symbol}</h2>
-            <p>P/E Ratio: {item.priceToEarningsRatio}</p>
-            <p>D/E Ratio: {item.debtToEquityRatio}</p>
+            <p>P/E Ratio: {item.priceToEarningsRatioTTM}</p>
+            <p>D/E Ratio: {item.debtToEquityRatioTTM}</p>
           </div>
         ))}
     </div>

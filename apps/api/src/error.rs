@@ -5,9 +5,13 @@
 //! short, generic message, while the detailed cause (upstream status
 //! codes, response bodies, network errors) goes to the server logs.
 
-use std::sync::Arc;
-use axum::{http::StatusCode, response::{IntoResponse, Response}, Json};
+use axum::{
+    http::StatusCode,
+    response::{IntoResponse, Response},
+    Json,
+};
 use fmp_client::FmpError;
+use std::sync::Arc;
 
 /// Errors that can be returned to API clients.
 ///
@@ -91,10 +95,14 @@ impl From<Arc<FmpError>> for AppError {
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
         let status = match self {
-          AppError::BadSymbol | AppError::BadQuery => StatusCode::BAD_REQUEST,
-          AppError::NotFound => StatusCode::NOT_FOUND,
-          AppError::Upstream => StatusCode::BAD_GATEWAY,
+            AppError::BadSymbol | AppError::BadQuery => StatusCode::BAD_REQUEST,
+            AppError::NotFound => StatusCode::NOT_FOUND,
+            AppError::Upstream => StatusCode::BAD_GATEWAY,
         };
-        (status, Json(serde_json::json!({ "error": self.to_string() }))).into_response()
+        (
+            status,
+            Json(serde_json::json!({ "error": self.to_string() })),
+        )
+            .into_response()
     }
 }

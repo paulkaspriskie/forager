@@ -1,5 +1,5 @@
-use axum::Router;
 use crate::state::AppState;
+use axum::Router;
 
 mod fundamentals;
 mod health;

@@ -7,10 +7,10 @@
 //! The client does no caching and no retries. Each call is one HTTP
 //! request, so caching belongs in the layer above (the API's services).
 
-use std::time::Duration;
+use crate::types::{Quote, Ratios, SearchResult};
 use reqwest::Client;
 use serde::de::DeserializeOwned;
-use crate::types::{Quote, Ratios, SearchResult};
+use std::time::Duration;
 
 /// Base URL for FMP's `stable` endpoints. Paths are appended to this.
 const BASE: &str = "https://financialmodelingprep.com/stable";
@@ -39,8 +39,7 @@ pub enum FmpError {
     /// Carries only the numeric status code. Notable cases:
     ///
     /// - `401`/`403`: invalid or revoked API key.
-    /// - `402`: the request isn't available on your FMP plan (for example,
-    ///   `period=quarter` on a plan without quarterly data).
+    /// - `402`: the request isn't available on your FMP plan.
     /// - `429`: rate limit exceeded.
     ///
     /// The response body, which often explains the cause, is not captured.
@@ -117,7 +116,9 @@ impl FmpClient {
         if !resp.status().is_success() {
             return Err(FmpError::Status(resp.status().as_u16()));
         }
-        resp.json().await.map_err(|e| FmpError::Http(e.without_url()))
+        resp.json()
+            .await
+            .map_err(|e| FmpError::Http(e.without_url()))
     }
 
     /// Fetches the latest quote for `symbol` from `/quote`.
@@ -136,45 +137,32 @@ impl FmpClient {
         v.into_iter().next().ok_or(FmpError::NotFound)
     }
 
-    /// Fetches financial ratios for `symbol` from `/ratios`, newest first.
-    ///
-    /// - `period` is passed to FMP as-is. This client doesn't know the
-    ///   valid values; the API crate sends `FY` for annual and `quarter`
-    ///   for quarterly. Quarterly may be rejected with a `402` depending
-    ///   on your FMP plan.
-    /// - `limit` is the number of reporting periods to request. It is not
-    ///   bounded here, so callers should clamp it. Plans may also cap how
-    ///   much history is returned.
+    /// Fetches trailing-twelve-month financial ratios for `symbol`.
     ///
     /// # Errors
     ///
     /// - [`FmpError::NotFound`] if FMP returns an empty array.
     /// - Anything [`get`](Self::get) can return.
-    pub async fn ratios(
-        &self,
-        symbol: &str,
-        period: &str,
-        limit: u32,
-    ) -> Result<Vec<Ratios>, FmpError> {
-        let v: Vec<Ratios> = self
-            .get(
-                "ratios",
-                &[("symbol", symbol), ("period", period), ("limit", &limit.to_string())],
-            )
-            .await?;
-        if v.is_empty() { Err(FmpError::NotFound) } else { Ok(v) }
+    pub async fn ratios(&self, symbol: &str) -> Result<Vec<Ratios>, FmpError> {
+        let v: Vec<Ratios> = self.get("ratios-ttm", &[("symbol", symbol)]).await?;
+
+        if v.is_empty() {
+            Err(FmpError::NotFound)
+        } else {
+            Ok(v)
+        }
     }
 
     /// Searches for symbols using FMP's `/search-symbol` endpoint.
     pub async fn search_symbols(
-      &self,
-      query: &str,
-      limit: u32,
+        &self,
+        query: &str,
+        limit: u32,
     ) -> Result<Vec<SearchResult>, FmpError> {
-      self.get(
-          "search-symbol",
-          &[("query", query), ("limit", &limit.to_string())],
-      )
-      .await
+        self.get(
+            "search-symbol",
+            &[("query", query), ("limit", &limit.to_string())],
+        )
+        .await
     }
 }

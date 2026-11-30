@@ -4,8 +4,8 @@
 //! requests. Useful for local smoke tests, container health checks, and
 //! load balancer probes.
 
-use axum::{routing::get, Router};
 use crate::state::AppState;
+use axum::{routing::get, Router};
 
 /// Builds the router for the health check.
 ///

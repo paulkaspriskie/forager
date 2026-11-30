@@ -64,14 +64,10 @@ mod state;
 /// request.
 mod symbol;
 
-use std::sync::Arc;
 use fmp_client::FmpClient;
-use services::{
-  fundamentals::FundamentalsService,
-  market::MarketService,
-  search::SearchService,
-};
+use services::{fundamentals::FundamentalsService, market::MarketService, search::SearchService};
 use state::AppState;
+use std::sync::Arc;
 use tower_http::trace::TraceLayer;
 
 /// Starts the API server.
@@ -109,17 +105,19 @@ async fn main() -> anyhow::Result<()> {
         Err(e) => tracing::warn!("no .env loaded: {e}"),
     }
 
-    let api_key = std::env::var("FMP_API_KEY")
-        .map_err(|_| anyhow::anyhow!("FMP_API_KEY must be set"))?;
+    let api_key =
+        std::env::var("FMP_API_KEY").map_err(|_| anyhow::anyhow!("FMP_API_KEY must be set"))?;
     let fmp = FmpClient::new(api_key);
 
     let state = AppState {
-      market: Arc::new(MarketService::new(fmp.clone())),
-      fundamentals: Arc::new(FundamentalsService::new(fmp.clone())),
-      search: Arc::new(SearchService::new(fmp)),
+        market: Arc::new(MarketService::new(fmp.clone())),
+        fundamentals: Arc::new(FundamentalsService::new(fmp.clone())),
+        search: Arc::new(SearchService::new(fmp)),
     };
 
-    let app = routes::api().with_state(state).layer(TraceLayer::new_for_http());
+    let app = routes::api()
+        .with_state(state)
+        .layer(TraceLayer::new_for_http());
 
     let addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| "127.0.0.1:3001".into());
     let listener = tokio::net::TcpListener::bind(&addr).await?;

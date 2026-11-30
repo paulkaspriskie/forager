@@ -4,12 +4,10 @@
 //! handler. It is built once in `main` and attached to the router with
 //! `with_state`.
 
-use std::sync::Arc;
 use crate::services::{
-  fundamentals::FundamentalsService,
-  market::MarketService,
-  search::SearchService,
+    fundamentals::FundamentalsService, market::MarketService, search::SearchService,
 };
+use std::sync::Arc;
 
 /// State shared by all request handlers.
 ///

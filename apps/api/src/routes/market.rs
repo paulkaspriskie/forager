@@ -5,9 +5,13 @@
 //! [`MarketService`](crate::services::market::MarketService). Caching and
 //! upstream calls happen there, not here.
 
-use axum::{extract::{Path, State}, routing::get, Json, Router};
-use fmp_client::Quote;
 use crate::{error::AppError, state::AppState, symbol::Symbol};
+use axum::{
+    extract::{Path, State},
+    routing::get,
+    Json, Router,
+};
+use fmp_client::Quote;
 
 /// Builds the router for market data routes.
 ///

@@ -4,51 +4,16 @@
 //! company files a report, so entries live for hours rather than seconds,
 //! which keeps upstream calls (and FMP quota use) to a minimum.
 
-use std::{sync::Arc, time::Duration};
+use crate::{error::AppError, symbol::Symbol};
 use fmp_client::{FmpClient, FmpError, Ratios};
 use moka::future::Cache;
-use serde::Deserialize;
-use crate::{error::AppError, symbol::Symbol};
+use std::{sync::Arc, time::Duration};
 
-/// Reporting period for fundamentals data.
+/// Cache key for ratios lookups.
 ///
-/// Deserializes from lowercase query-string values (`annual`, `quarter`),
-/// so it can be used directly in an axum `Query` extractor.
-///
-/// # Plan restrictions
-///
-/// [`Period::Quarter`] is not available on every FMP subscription. When the
-/// current plan doesn't include it, FMP responds with `402 Payment
-/// Required`, which surfaces here as [`AppError::PlanRestricted`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Period {
-    /// Fiscal-year figures. FMP calls this `FY`.
-    Annual,
-    /// Quarterly figures.
-    Quarter,
-}
-
-impl Period {
-    /// Returns the value FMP expects in the `period` query parameter.
-    ///
-    /// This is deliberately separate from the `Deserialize` representation:
-    /// the public API says `annual`, while FMP says `FY`. Keeping the
-    /// mapping here means a change on either side touches one place.
-    fn as_fmp(self) -> &'static str {
-        match self {
-            Period::Annual => "FY",
-            Period::Quarter => "quarter",
-        }
-    }
-}
-
-/// Cache key for ratios lookups: `(symbol, period, limit)`.
-///
-/// All three parts are included so that, for example, a request for 3
-/// annual records never collides with a request for 10, or with the
-/// quarterly data for the same ticker.
-type RatiosKey = (Symbol, Period, u32);
+/// TTM ratios are retrieved per symbol, so the symbol alone uniquely
+/// identifies a cached response.
+type RatiosKey = Symbol;
 
 /// Fetches and caches fundamentals data from FMP.
 ///
@@ -63,9 +28,9 @@ type RatiosKey = (Symbol, Period, u32);
 ///   valuable ones.
 /// - **Request coalescing:** concurrent requests for the same key trigger a
 ///   single upstream call; the others wait for its result.
-/// - **Errors are not cached.** A transient failure (or a plan restriction)
-///   is retried on the next request, which also means repeated requests for
-///   a restricted resource each cost an upstream call.
+/// - **Errors are not cached.** A transient failure is retried on the next
+///   request, which also means repeated requests for unavailable data each
+///   cost an upstream call.
 pub struct FundamentalsService {
     fmp: FmpClient,
     ratios: Cache<RatiosKey, Arc<Vec<Ratios>>>,
@@ -85,11 +50,7 @@ impl FundamentalsService {
         }
     }
 
-    /// Returns financial ratios for `symbol`, newest first.
-    ///
-    /// `limit` is the number of reporting periods to return. It is clamped
-    /// to `1..=20` before use, so callers can't request unbounded history
-    /// or fragment the cache with arbitrary values.
+    /// Returns trailing-twelve-month financial ratios for `symbol`.
     ///
     /// The result is wrapped in an [`Arc`] so cache hits hand out a shared
     /// pointer instead of copying every ratio field.
@@ -98,24 +59,19 @@ impl FundamentalsService {
     ///
     /// - [`AppError::NotFound`] if FMP has no ratios for the symbol.
     /// - [`AppError::PlanRestricted`] if the current FMP plan doesn't allow
-    ///   the requested period or history length.
+    ///   access to the requested data.
     /// - [`AppError::Upstream`] for any other failure (network error,
     ///   unexpected status, or unparseable response).
-    pub async fn ratios(
-        &self,
-        symbol: &Symbol,
-        period: Period,
-        limit: u32,
-    ) -> Result<Arc<Vec<Ratios>>, AppError> {
-        let limit = limit.clamp(1, 20);
-        let key = (symbol.clone(), period, limit);
+    pub async fn ratios(&self, symbol: &Symbol) -> Result<Arc<Vec<Ratios>>, AppError> {
+        let key = symbol.clone();
         let fmp = self.fmp.clone();
         let sym = symbol.clone();
 
         self.ratios
-            .try_get_with(key, async move {
-                fmp.ratios(sym.as_str(), period.as_fmp(), limit).await.map(Arc::new)
-            })
+            .try_get_with(
+                key,
+                async move { fmp.ratios(sym.as_str()).await.map(Arc::new) },
+            )
             .await
             .map_err(|e: Arc<FmpError>| e.into())
     }
