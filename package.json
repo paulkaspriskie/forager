@@ -6,7 +6,8 @@
     "apps/*"
   ],
   "scripts": {
-    "deploy:api": "wrangler deploy --config deploy/cloudflare/wrangler.toml",
+    "deploy:api": "wrangler deploy --config deploy/api/wrangler.toml",
+    "deploy:web": "wrangler deploy --config deploy/web/wrangler.toml",
     "build": "npm run build -w forager-web-app",
     "start": "concurrently -k -n API,WEB \"cargo run --manifest-path ./Cargo.toml\" \"npm run dev --prefix apps/web\"",
     "watch": "npm run build:watch -w forager-web-app"
