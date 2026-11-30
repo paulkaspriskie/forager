@@ -56,6 +56,7 @@ export default function SearchResult() {
             <h2>{item.symbol}</h2>
             <p>P/E Ratio: {item.priceToEarningsRatioTTM}</p>
             <p>D/E Ratio: {item.debtToEquityRatioTTM}</p>
+            <p>FCF Per Share: {item.freeCashFlowPerShareTTM}</p>
           </div>
         ))}
     </div>
