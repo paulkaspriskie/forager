@@ -1,38 +1,61 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 
-
 export default function SearchResult() {
-  const [data, setData] = useState<unknown>(null);
+
+  interface Quote {
+    name: string;
+    symbol: string;
+    price: number;
+  }
+
+  const [quote, setQuote] = useState<Quote | null>(null);  const [ratios, setRatios] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
   const { symbol } = useParams<{ symbol: string }>();
 
   useEffect(() => {
     if (!symbol) return;
-  
+
     const controller = new AbortController();
-  
+
     setLoading(true);
     setError(null);
-    setData(null);
-  
-    fetch(`/api/fundamentals/${symbol}/ratios`, {
-      signal: controller.signal,
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`HTTP error: ${response.status}`);
+    setQuote(null);
+    setRatios(null);
+
+    const encodedSymbol = encodeURIComponent(symbol);
+
+    Promise.all([
+      fetch(`/api/market/quote/${encodedSymbol}`, {
+        signal: controller.signal,
+      }),
+      fetch(`/api/fundamentals/${encodedSymbol}/ratios`, {
+        signal: controller.signal,
+      }),
+    ])
+      .then(async ([quoteResponse, ratiosResponse]) => {
+        if (!quoteResponse.ok) {
+          throw new Error(`Quote request failed: ${quoteResponse.status}`);
         }
-  
-        return response.json();
+
+        if (!ratiosResponse.ok) {
+          throw new Error(`Ratios request failed: ${ratiosResponse.status}`);
+        }
+
+        return Promise.all([
+          quoteResponse.json(),
+          ratiosResponse.json(),
+        ]);
       })
-      .then((result) => {
-        setData(result);
+      .then(([quoteData, ratiosData]) => {
+        setQuote(quoteData);
+        setRatios(ratiosData);
       })
       .catch((err: unknown) => {
         if (err instanceof Error && err.name === "AbortError") return;
-  
+
         setError(err instanceof Error ? err.message : "Request failed");
       })
       .finally(() => {
@@ -40,7 +63,7 @@ export default function SearchResult() {
           setLoading(false);
         }
       });
-  
+
     return () => controller.abort();
   }, [symbol]);
 
@@ -50,14 +73,20 @@ export default function SearchResult() {
 
       {error && <p>Error: {error}</p>}
 
-      {Array.isArray(data) &&
-        data.map((item, index) => (
-          <div key={index}>
-            <h2>{item.symbol}</h2>
+      {quote && (
+        <section>
+          <h2>{`${quote.name} (${quote.symbol})`}</h2>
+          <p>Price: ${quote.price}</p>
+        </section>
+      )}
+
+      {Array.isArray(ratios) &&
+        ratios.map((item, index) => (
+          <section key={index}>
             <p>P/E Ratio: {item.priceToEarningsRatioTTM}</p>
             <p>D/E Ratio: {item.debtToEquityRatioTTM}</p>
             <p>FCF Per Share: {item.freeCashFlowPerShareTTM}</p>
-          </div>
+          </section>
         ))}
     </div>
   );
