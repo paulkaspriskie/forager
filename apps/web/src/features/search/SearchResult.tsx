@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
+import { formatNumTwoDecimals } from "../../utils/index.js";
+
 
 export default function SearchResult() {
 
@@ -7,6 +9,8 @@ export default function SearchResult() {
     name: string;
     symbol: string;
     price: number;
+    change: number;
+    changePercentage: number;
   }
 
   const [quote, setQuote] = useState<Quote | null>(null);  const [ratios, setRatios] = useState<unknown>(null);
@@ -76,16 +80,16 @@ export default function SearchResult() {
       {quote && (
         <section>
           <h2>{`${quote.name} (${quote.symbol})`}</h2>
-          <p>Price: ${quote.price}</p>
+          <p>Price: ${quote.price} {formatNumTwoDecimals(quote.change)} {formatNumTwoDecimals(quote.changePercentage)}%</p>
         </section>
       )}
 
       {Array.isArray(ratios) &&
         ratios.map((item, index) => (
           <section key={index}>
-            <p>P/E Ratio: {item.priceToEarningsRatioTTM}</p>
-            <p>D/E Ratio: {item.debtToEquityRatioTTM}</p>
-            <p>FCF Per Share: {item.freeCashFlowPerShareTTM}</p>
+            <p>P/E Ratio (TTM): {formatNumTwoDecimals(item.priceToEarningsRatioTTM)}</p>
+            <p>D/E Ratio (TTM): {formatNumTwoDecimals(item.debtToEquityRatioTTM)}</p>
+            <p>FCF Per Share: {formatNumTwoDecimals(item.freeCashFlowPerShareTTM)}</p>
           </section>
         ))}
     </div>
