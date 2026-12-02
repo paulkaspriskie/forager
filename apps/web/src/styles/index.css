@@ -2,3 +2,17 @@ body {
   font-family: sans-serif;
   color: #232323;
 }
+
+.text-red {
+  color: red;
+}
+
+.text-green {
+  color: green;
+}
+
+.forager-app {
+  & > section:first-of-type {
+    span { padding-left: 1rem; }
+  }
+}

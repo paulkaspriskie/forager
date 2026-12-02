@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
-import { formatNumTwoDecimals } from "../../utils/index.js";
+import { formatNumTwoDecimals, getNumberColorClass } from "../../utils/index.js";
 
 
 export default function SearchResult() {
@@ -72,7 +72,7 @@ export default function SearchResult() {
   }, [symbol]);
 
   return (
-    <div>
+    <div className="forager-app">
       {loading && <p>Loading...</p>}
 
       {error && <p>Error: {error}</p>}
@@ -80,7 +80,15 @@ export default function SearchResult() {
       {quote && (
         <section>
           <h2>{`${quote.name} (${quote.symbol})`}</h2>
-          <p>Price: ${quote.price} {formatNumTwoDecimals(quote.change)} {formatNumTwoDecimals(quote.changePercentage)}%</p>
+          <p>
+            Price: ${quote.price} 
+            <span className={getNumberColorClass(quote.change)}> 
+              {formatNumTwoDecimals(quote.change)}
+            </span>
+            <span  className={getNumberColorClass(quote.changePercentage)}> 
+              {formatNumTwoDecimals(quote.changePercentage)}%
+            </span>
+          </p>
         </section>
       )}
 
