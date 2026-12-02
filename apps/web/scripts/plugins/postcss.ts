@@ -2,10 +2,12 @@ import type { Plugin } from "esbuild";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import postcss from "postcss";
+import postcssImport from "postcss-import";
 import autoprefixer from "autoprefixer";
 import postcssNesting from "postcss-nesting";
 
 const processor = postcss([
+  postcssImport(),
   postcssNesting(),
   autoprefixer(),
 ]);
@@ -21,11 +23,15 @@ export const postcssPlugin: Plugin = {
         from: args.path,
       });
 
+      const dependencies = result.messages
+        .filter((message) => message.type === "dependency")
+        .map((message) => message.file);
+
       return {
         contents: result.css,
         loader: "css",
         resolveDir: path.dirname(args.path),
-        watchFiles: [args.path],
+        watchFiles: [args.path, ...dependencies],
       };
     });
   },

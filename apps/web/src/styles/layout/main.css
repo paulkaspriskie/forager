@@ -1,0 +1,5 @@
+.forager-app__main {
+  & > section:first-of-type {
+    span { padding-left: 1rem; }
+  }
+}
