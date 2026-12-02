@@ -13,7 +13,7 @@ export default function Search() {
   }
 
   return (
-    <section>
+    <section className="forager-app__search">
       <label htmlFor="stock-search">Search:</label>
 
       <input

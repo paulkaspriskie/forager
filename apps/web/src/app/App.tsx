@@ -14,11 +14,11 @@ function SearchView() {
 
 function AssetDetailView() {
   return (
-    <main>
+    <div className="forager-app">
       <h1><Link to="/">Forager</Link></h1>
       <Search />
       <SearchResult />
-    </main>
+    </div>
   );
 }
 

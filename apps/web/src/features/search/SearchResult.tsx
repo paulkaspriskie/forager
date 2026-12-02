@@ -72,7 +72,7 @@ export default function SearchResult() {
   }, [symbol]);
 
   return (
-    <div className="forager-app">
+    <main className="forager-app__main">
       {loading && <p>Loading...</p>}
 
       {error && <p>Error: {error}</p>}
@@ -100,6 +100,6 @@ export default function SearchResult() {
             <p>FCF Per Share: {formatNumTwoDecimals(item.freeCashFlowPerShareTTM)}</p>
           </section>
         ))}
-    </div>
+    </main>
   );
 }
