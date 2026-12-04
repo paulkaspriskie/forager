@@ -5,9 +5,11 @@ import SearchResult from "../features/search/SearchResult.js";
 
 function SearchView() {
   return (
-    <main>
-      <h1><Link to="/">Forager</Link></h1>
-      <Search />
+    <main className="forager-app">
+      <header className="forager-app__header">
+        <h1><Link to="/">Forager</Link></h1>
+        <Search />
+      </header>
     </main>
   );
 }
