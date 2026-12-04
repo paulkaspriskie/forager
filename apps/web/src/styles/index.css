@@ -1,5 +1,8 @@
 @import "./layout/main.css";
+
+html,
 body {
+  margin: 0;
   font-family: sans-serif;
   color: #232323;
 }

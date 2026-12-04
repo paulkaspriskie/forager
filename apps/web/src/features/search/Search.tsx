@@ -14,14 +14,14 @@ export default function Search() {
 
   return (
     <section className="forager-app__search">
-      <label htmlFor="stock-search">Search:</label>
+      <label htmlFor="stock-search"></label>
 
       <input
         id="stock-search"
         type="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder=""
+        placeholder="Search"
         autoComplete="off"
       />
 

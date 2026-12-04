@@ -15,8 +15,10 @@ function SearchView() {
 function AssetDetailView() {
   return (
     <div className="forager-app">
-      <h1><Link to="/">Forager</Link></h1>
-      <Search />
+      <header className="forager-app__header">
+        <h1><Link to="/">Forager</Link></h1>
+        <Search />
+      </header>
       <SearchResult />
     </div>
   );

@@ -1,26 +1,62 @@
-.forager-app__main {
-  & > section:first-of-type {
-    padding-top: 1.5rem;
-    span { padding-left: 1rem; }
-    img { max-width: 100px;}
+.forager-app__header {
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+}
+
+.forager-app__search {
+  padding: 0 1.5rem;
+  & > ul {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    list-style: none;
+    padding-left: 0;
+  
+    & > li > button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+  
+      & > img {
+        max-width: 35px;
+      }
+  
+      & > strong { padding-left: 0.5rem; }
+    }
+  }
+
+  & > p {
+    position: absolute;
+    left: 0;
+    padding: 1rem 2rem;
+    width: 100%;
+    min-height: 120px;
+    background-color: #F0F0F0;
   }
 }
 
-.forager-app__search > ul {
-  width: 100%;
-  position: absolute;
-  list-style: none;
-  padding-left: 0;
-
-  & > li > button {
-    width: 100%;
+.forager-app__main {
+  padding: 0 2rem;
+  & > section:first-of-type {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
 
-    & > img {
-      max-width: 35px;
+    img { max-width: 100px; }
+
+    & > div {
+      padding: 0 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      h2 { margin: 0; }
+      h3 {
+        margin: 0.5rem 0;
+        span { padding-left: 1rem; } 
+      }
     }
 
-    & > strong { padding-left: 0.5rem; }
+    hr { width: 100% ;}
   }
 }

@@ -82,23 +82,27 @@ export default function SearchResult() {
           <img
             src={`https://financialmodelingprep.com/image-stock/${quote.symbol}.png`}
             alt={`${quote.symbol} logo`}
-           />
-          <h2>{`${quote.name} (${quote.symbol})`}</h2>
-          <p>
-            Price: ${quote.price} 
-            <span className={getNumberColorClass(quote.change)}> 
-              {formatNumTwoDecimals(quote.change)}
-            </span>
-            <span  className={getNumberColorClass(quote.changePercentage)}> 
-              {formatNumTwoDecimals(quote.changePercentage)}%
-            </span>
-          </p>
+          />
+          <div>
+            <h2>{`${quote.name} (${quote.symbol})`}</h2>
+            <h3>
+              ${quote.price} 
+              <span className={getNumberColorClass(quote.change)}> 
+                {formatNumTwoDecimals(quote.change)}
+              </span>
+              <span  className={getNumberColorClass(quote.changePercentage)}> 
+                {formatNumTwoDecimals(quote.changePercentage)}%
+              </span>
+            </h3>
+          </div>
+          <hr/>
         </section>
       )}
 
       {Array.isArray(ratios) &&
         ratios.map((item, index) => (
           <section key={index}>
+            <h2>Key Stats</h2>
             <p>P/E Ratio (TTM): {formatNumTwoDecimals(item.priceToEarningsRatioTTM)}</p>
             <p>D/E Ratio (TTM): {formatNumTwoDecimals(item.debtToEquityRatioTTM)}</p>
             <p>FCF Per Share: {formatNumTwoDecimals(item.freeCashFlowPerShareTTM)}</p>
