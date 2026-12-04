@@ -3,7 +3,7 @@ import { useParams } from "react-router";
 import { formatNumTwoDecimals, getNumberColorClass } from "../../utils/index.js";
 
 
-export default function SearchResult() {
+export default function AssetDetails() {
 
   interface Quote {
     name: string;
