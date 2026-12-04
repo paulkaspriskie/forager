@@ -1,0 +1,31 @@
+.forager-app__search {
+  padding: 0 1.5rem;
+  & > ul {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    list-style: none;
+    padding-left: 0;
+  
+    & > li > button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+  
+      & > img {
+        max-width: 35px;
+      }
+  
+      & > strong { padding-left: 0.5rem; }
+    }
+  }
+
+  & > p {
+    position: absolute;
+    left: 0;
+    padding: 1rem 2rem;
+    width: 100%;
+    min-height: 120px;
+    background-color: #F0F0F0;
+  }
+}

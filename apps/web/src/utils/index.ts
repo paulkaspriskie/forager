@@ -3,5 +3,5 @@ export function formatNumTwoDecimals(value: number): string {
 }
 
 export function getNumberColorClass(value: number): string {
-  return value < 0 ? "text-red" : "text-green";
+  return value < 0 ? "text-color-negative" : "text-color-positive";
 }

@@ -1,16 +1,5 @@
+@import "./base/reset.css";
+@import "./layout/header.css";
 @import "./layout/main.css";
-
-html,
-body {
-  margin: 0;
-  font-family: sans-serif;
-  color: #232323;
-}
-
-.text-red {
-  color: red;
-}
-
-.text-green {
-  color: green;
-}
+@import "./utilities/colors.css";
+@import "./features/search.css";
