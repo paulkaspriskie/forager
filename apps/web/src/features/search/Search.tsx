@@ -41,6 +41,10 @@ export default function Search() {
                 type="button"
                 onClick={() => handleSelect(result.symbol)}
               >
+                <img
+                  src={`https://financialmodelingprep.com/image-stock/${result.symbol}.png`}
+                  alt={`${result.symbol} logo`}
+                />
                 <strong>{result.symbol}</strong>
                 <span> — {result.name}</span>
                 {result.exchangeFullName && (

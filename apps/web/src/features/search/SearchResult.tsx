@@ -79,6 +79,10 @@ export default function SearchResult() {
 
       {quote && (
         <section>
+          <img
+            src={`https://financialmodelingprep.com/image-stock/${quote.symbol}.png`}
+            alt={`${quote.symbol} logo`}
+           />
           <h2>{`${quote.name} (${quote.symbol})`}</h2>
           <p>
             Price: ${quote.price} 

@@ -1,5 +1,26 @@
 .forager-app__main {
   & > section:first-of-type {
+    padding-top: 1.5rem;
     span { padding-left: 1rem; }
+    img { max-width: 100px;}
+  }
+}
+
+.forager-app__search > ul {
+  width: 100%;
+  position: absolute;
+  list-style: none;
+  padding-left: 0;
+
+  & > li > button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+
+    & > img {
+      max-width: 35px;
+    }
+
+    & > strong { padding-left: 0.5rem; }
   }
 }
