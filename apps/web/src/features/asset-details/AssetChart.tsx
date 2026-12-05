@@ -61,6 +61,7 @@ export default function AssetChart({ data }: AssetChartProps) {
       layout: {
         background: { color: "transparent" },
         textColor: "#c5c5c5",
+        attributionLogo: false
       },
       grid: {
         vertLines: { color: "#2b2b2b" },
