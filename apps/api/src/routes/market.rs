@@ -7,11 +7,12 @@
 
 use crate::{error::AppError, state::AppState, symbol::Symbol};
 use axum::{
-    extract::{Path, State},
+    extract::{Path, Query, State},
     routing::get,
     Json, Router,
 };
-use fmp_client::Quote;
+use fmp_client::{HistoricalPrice, Quote};
+use serde::Deserialize;
 
 /// Builds the router for market data routes.
 ///
@@ -22,7 +23,9 @@ use fmp_client::Quote;
 /// |--------|---------------------------|---------------|
 /// | `GET`  | `/market/quote/:symbol`   | [`get_quote`] |
 pub fn router() -> Router<AppState> {
-    Router::new().route("/market/quote/:symbol", get(get_quote))
+    Router::new()
+        .route("/market/quote/:symbol", get(get_quote))
+        .route("/market/history/:symbol", get(get_historical_prices))
 }
 
 /// `GET /api/market/quote/:symbol`
@@ -90,4 +93,28 @@ async fn get_quote(
 ) -> Result<Json<Quote>, AppError> {
     let symbol = Symbol::parse(&raw).ok_or(AppError::BadSymbol)?;
     Ok(Json(s.market.quote(&symbol).await?))
+}
+
+/// Optional date range for historical prices.
+#[derive(Debug, Deserialize)]
+struct HistoricalPricesQuery {
+    from: Option<String>,
+    to: Option<String>,
+}
+
+/// `GET /api/market/history/:symbol`
+#[axum::debug_handler]
+async fn get_historical_prices(
+    State(s): State<AppState>,
+    Path(raw): Path<String>,
+    Query(query): Query<HistoricalPricesQuery>,
+) -> Result<Json<Vec<HistoricalPrice>>, AppError> {
+    let symbol = Symbol::parse(&raw).ok_or(AppError::BadSymbol)?;
+
+    let prices = s
+        .market
+        .historical_prices(&symbol, query.from.as_deref(), query.to.as_deref())
+        .await?;
+
+    Ok(Json(prices))
 }

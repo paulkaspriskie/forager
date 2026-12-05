@@ -1,5 +1,7 @@
 .forager-app__search {
   padding: 0 1.5rem;
+
+  & > input { height: 35px; }
   & > ul {
     position: absolute;
     left: 0;

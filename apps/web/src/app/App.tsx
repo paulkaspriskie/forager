@@ -5,7 +5,7 @@ export default function App() {
   return (
     <div className="forager-app">
       <header className="forager-app__header">
-        <h1>
+        <h1 className="forager-app__header-title">
           <Link to="/">Forager</Link>
         </h1>
         <Search />

@@ -7,7 +7,7 @@
 //! The client does no caching and no retries. Each call is one HTTP
 //! request, so caching belongs in the layer above (the API's services).
 
-use crate::types::{Quote, Ratios, SearchResult};
+use crate::types::{HistoricalPrice, Quote, Ratios, SearchResult};
 use reqwest::Client;
 use serde::de::DeserializeOwned;
 use std::time::Duration;
@@ -135,6 +135,39 @@ impl FmpClient {
     pub async fn quote(&self, symbol: &str) -> Result<Quote, FmpError> {
         let v: Vec<Quote> = self.get("quote", &[("symbol", symbol)]).await?;
         v.into_iter().next().ok_or(FmpError::NotFound)
+    }
+
+    /// Fetches daily historical prices for `symbol` from FMP.
+    ///
+    /// `from` and `to` are optional dates in `YYYY-MM-DD` format.
+    ///
+    /// # Errors
+    ///
+    /// - [`FmpError::NotFound`] if FMP returns an empty array.
+    /// - Anything [`get`](Self::get) can return.
+    pub async fn historical_prices(
+        &self,
+        symbol: &str,
+        from: Option<&str>,
+        to: Option<&str>,
+    ) -> Result<Vec<HistoricalPrice>, FmpError> {
+        let mut query = vec![("symbol", symbol)];
+
+        if let Some(from) = from {
+            query.push(("from", from));
+        }
+
+        if let Some(to) = to {
+            query.push(("to", to));
+        }
+
+        let prices: Vec<HistoricalPrice> = self.get("historical-price-eod/full", &query).await?;
+
+        if prices.is_empty() {
+            Err(FmpError::NotFound)
+        } else {
+            Ok(prices)
+        }
     }
 
     /// Fetches trailing-twelve-month financial ratios for `symbol`.
