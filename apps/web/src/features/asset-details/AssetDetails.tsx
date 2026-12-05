@@ -130,6 +130,8 @@ export default function AssetDetails() {
         </section>
       )}
 
+      { history.length > 0 && <AssetChart data={history} /> }
+
       {ratios.length > 0 && (
         <section>
           <h2>Key Stats</h2>
@@ -151,8 +153,6 @@ export default function AssetDetails() {
           ))}
         </section>
       )}
-
-      {history.length > 0 && <AssetChart data={history} />}
     </main>
   );
 }
