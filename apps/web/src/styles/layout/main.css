@@ -1,11 +1,15 @@
 .forager-app__main {
   padding: 0 2rem;
+
   & > section:first-of-type {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
 
-    img { max-width: 100px; }
+    img {
+      padding: 1rem 0;
+      max-width: 80px; 
+    }
 
     & > div {
       padding: 0 1.5rem;
