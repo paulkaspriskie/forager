@@ -5,13 +5,13 @@
 //! [`MarketService`](crate::services::market::MarketService). Caching and
 //! upstream calls happen there, not here.
 
-use crate::{error::AppError, state::AppState, symbol::Symbol};
+use crate::{error::AppError, services::market::HistoricalData, state::AppState, symbol::Symbol};
 use axum::{
     extract::{Path, Query, State},
     routing::get,
     Json, Router,
 };
-use fmp_client::{HistoricalPrice, Quote};
+use fmp_client::Quote;
 use serde::Deserialize;
 
 /// Builds the router for market data routes.
@@ -108,13 +108,13 @@ async fn get_historical_prices(
     State(s): State<AppState>,
     Path(raw): Path<String>,
     Query(query): Query<HistoricalPricesQuery>,
-) -> Result<Json<Vec<HistoricalPrice>>, AppError> {
+) -> Result<Json<HistoricalData>, AppError> {
     let symbol = Symbol::parse(&raw).ok_or(AppError::BadSymbol)?;
 
-    let prices = s
+    let data = s
         .market
-        .historical_prices(&symbol, query.from.as_deref(), query.to.as_deref())
+        .historical_data(&symbol, query.from.as_deref(), query.to.as_deref())
         .await?;
 
-    Ok(Json(prices))
+    Ok(Json(data))
 }

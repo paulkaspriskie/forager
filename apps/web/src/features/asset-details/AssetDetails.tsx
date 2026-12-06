@@ -14,6 +14,7 @@ export default function AssetDetails() {
     quote,
     ratios,
     history,
+    averageVolume20Day,
     loading,
     error,
   } = useAssetDetails(symbol);
@@ -53,6 +54,17 @@ export default function AssetDetails() {
           <h2>Key Stats</h2>
           {ratios.map((item, index) => (
             <div key={index}>
+              {quote && (
+                <p>Volume: {quote.volume.toLocaleString('en-US')}</p>
+              )}
+              {averageVolume20Day !== null && (
+                <p>
+                  Average Volume:{" "}
+                  {averageVolume20Day.toLocaleString("en-US", {
+                    maximumFractionDigits: 0,
+                  })}
+                </p>
+              )}
               <p>
                 P/E Ratio (TTM):{" "}
                 {formatNumTwoDecimals(item.priceToEarningsRatioTTM)}
