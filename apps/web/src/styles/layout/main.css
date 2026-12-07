@@ -1,10 +1,20 @@
 .forager-app__main {
-  padding: 0 2rem;
+  padding: 0 0 0 2rem;
+  display: flex;
+  height: calc(100dvh - 56px);
 
-  & > section:first-of-type {
+  & > div {
+    padding: 0 2rem 2rem 0;
+    display: flex;
+    flex-flow: column;
+    width: 70%;
+  }
+
+  & > div > section:first-of-type {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    height: 130px;
 
     img {
       padding: 1rem 0;
@@ -22,7 +32,19 @@
         span { padding-left: 1rem; } 
       }
     }
+  }
 
-    hr { width: 100% ;}
+  & > div > section:last-of-type {
+    border: 1px solid #232323;
+    border-radius: 6px;
+    flex: 1;
+    & > div { height: 100%; }
+  }
+
+  & > section {
+    border-left: 1px solid #232323;
+    padding: 0 2rem;
+    flex: 1;
+    background-color: #f8f8f8;
   }
 }

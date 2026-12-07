@@ -58,6 +58,7 @@ export default function AssetChart({ data }: AssetChartProps) {
     const chart = createChart(container, {
       width: container.clientWidth,
       height: 400,
+      autoSize: true,
       layout: {
         background: { color: "transparent" },
         textColor: "#c5c5c5",

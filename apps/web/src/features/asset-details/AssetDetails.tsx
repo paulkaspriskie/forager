@@ -27,29 +27,31 @@ export default function AssetDetails() {
 
       {error && <p>Error: {error}</p>}
 
-      {quote && (
-        <section>
-          <img
-            src={`https://financialmodelingprep.com/image-stock/${quote.symbol}.png`}
-            alt={`${quote.symbol} logo`}
-          />
-          <div>
-            <h2>{`${quote.name} (${quote.symbol})`}</h2>
-            <h3>
-              ${quote.price}
-              <span className={getNumberColorClass(quote.change)}>
-                {formatNumTwoDecimals(quote.change)}
-              </span>
-              <span className={getNumberColorClass(quote.changePercentage)}>
-                {formatNumTwoDecimals(quote.changePercentage)}%
-              </span>
-            </h3>
-          </div>
-          <hr />
-        </section>
-      )}
 
-      {history.length > 0 && <AssetChart data={history} />}
+      <div className="forager-app__asset-portal">
+        {quote && (
+          <section>
+            <img
+              src={`https://financialmodelingprep.com/image-stock/${quote.symbol}.png`}
+              alt={`${quote.symbol} logo`}
+            />
+            <div>
+              <h2>{`${quote.name} (${quote.symbol})`}</h2>
+              <h3>
+                ${quote.price}
+                <span className={getNumberColorClass(quote.change)}>
+                  {formatNumTwoDecimals(quote.change)}
+                </span>
+                <span className={getNumberColorClass(quote.changePercentage)}>
+                  {formatNumTwoDecimals(quote.changePercentage)}%
+                </span>
+              </h3>
+            </div>
+          </section>
+        )}
+
+        {history.length > 0 && <AssetChart data={history} />}
+      </div>
 
       {ratios.length > 0 && (
         <section>
