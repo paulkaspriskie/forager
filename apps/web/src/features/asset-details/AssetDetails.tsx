@@ -15,6 +15,7 @@ export default function AssetDetails() {
     ratios,
     history,
     averageVolume20Day,
+    incomeStatement,
     loading,
     error,
   } = useAssetDetails(symbol);
@@ -69,6 +70,9 @@ export default function AssetDetails() {
                 P/E Ratio (TTM):{" "}
                 {formatNumTwoDecimals(item.priceToEarningsRatioTTM)}
               </p>
+              {incomeStatement && (
+                <p>EBITDA: {incomeStatement[0].ebitda?.toLocaleString('en-US')}</p>
+              )}
               <p>
                 D/E Ratio (TTM):{" "}
                 {formatNumTwoDecimals(item.debtToEquityRatioTTM)}
