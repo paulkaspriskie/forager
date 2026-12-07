@@ -7,7 +7,7 @@
 //! The client does no caching and no retries. Each call is one HTTP
 //! request, so caching belongs in the layer above (the API's services).
 
-use crate::types::{HistoricalPrice, Quote, Ratios, SearchResult};
+use crate::types::{HistoricalPrice, IncomeStatement, Quote, Ratios, SearchResult};
 use reqwest::Client;
 use serde::de::DeserializeOwned;
 use std::time::Duration;
@@ -178,6 +178,22 @@ impl FmpClient {
     /// - Anything [`get`](Self::get) can return.
     pub async fn ratios(&self, symbol: &str) -> Result<Vec<Ratios>, FmpError> {
         let v: Vec<Ratios> = self.get("ratios-ttm", &[("symbol", symbol)]).await?;
+
+        if v.is_empty() {
+            Err(FmpError::NotFound)
+        } else {
+            Ok(v)
+        }
+    }
+
+    /// Fetches the latest quarterly income statement for `symbol`.
+    pub async fn income_statement(&self, symbol: &str) -> Result<Vec<IncomeStatement>, FmpError> {
+        let v: Vec<IncomeStatement> = self
+            .get(
+                "income-statement",
+                &[("symbol", symbol), ("period", "quarter"), ("limit", "1")],
+            )
+            .await?;
 
         if v.is_empty() {
             Err(FmpError::NotFound)

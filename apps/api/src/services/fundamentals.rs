@@ -5,7 +5,7 @@
 //! which keeps upstream calls (and FMP quota use) to a minimum.
 
 use crate::{error::AppError, symbol::Symbol};
-use fmp_client::{FmpClient, FmpError, Ratios};
+use fmp_client::{FmpClient, FmpError, IncomeStatement, Ratios};
 use moka::future::Cache;
 use std::{sync::Arc, time::Duration};
 
@@ -34,6 +34,7 @@ type RatiosKey = Symbol;
 pub struct FundamentalsService {
     fmp: FmpClient,
     ratios: Cache<RatiosKey, Arc<Vec<Ratios>>>,
+    income_statements: Cache<Symbol, Arc<Vec<IncomeStatement>>>,
 }
 
 impl FundamentalsService {
@@ -44,6 +45,10 @@ impl FundamentalsService {
         Self {
             fmp,
             ratios: Cache::builder()
+                .max_capacity(2_000)
+                .time_to_live(Duration::from_secs(6 * 60 * 60))
+                .build(),
+            income_statements: Cache::builder()
                 .max_capacity(2_000)
                 .time_to_live(Duration::from_secs(6 * 60 * 60))
                 .build(),
@@ -72,6 +77,26 @@ impl FundamentalsService {
                 key,
                 async move { fmp.ratios(sym.as_str()).await.map(Arc::new) },
             )
+            .await
+            .map_err(|e: Arc<FmpError>| e.into())
+    }
+
+    /// Returns the latest quarterly income statement for `symbol`.
+    ///
+    /// The result is wrapped in an [`Arc`] so cache hits hand out a shared
+    /// pointer instead of copying every field.
+    pub async fn income_statement(
+        &self,
+        symbol: &Symbol,
+    ) -> Result<Arc<Vec<IncomeStatement>>, AppError> {
+        let key = symbol.clone();
+        let fmp = self.fmp.clone();
+        let sym = symbol.clone();
+
+        self.income_statements
+            .try_get_with(key, async move {
+                fmp.income_statement(sym.as_str()).await.map(Arc::new)
+            })
             .await
             .map_err(|e: Arc<FmpError>| e.into())
     }

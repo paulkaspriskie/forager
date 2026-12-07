@@ -12,7 +12,7 @@ use axum::{
     routing::get,
     Json, Router,
 };
-use fmp_client::Ratios;
+use fmp_client::{IncomeStatement, Ratios};
 use std::sync::Arc;
 
 /// Builds the router for fundamentals routes.
@@ -25,7 +25,12 @@ use std::sync::Arc;
 /// |--------|-------------------------------------|--------------|
 /// | `GET`  | `/fundamentals/:symbol/ratios`      | [`get_ratios`] |
 pub fn router() -> Router<AppState> {
-    Router::new().route("/fundamentals/:symbol/ratios", get(get_ratios))
+    Router::new()
+        .route("/fundamentals/:symbol/ratios", get(get_ratios))
+        .route(
+            "/fundamentals/:symbol/income-statement",
+            get(get_income_statement),
+        )
 }
 
 /// `GET /api/fundamentals/:symbol/ratios`
@@ -78,6 +83,20 @@ async fn get_ratios(
     let symbol = Symbol::parse(&raw).ok_or(AppError::BadSymbol)?;
 
     let data = s.fundamentals.ratios(&symbol).await?;
+
+    Ok(Json(data))
+}
+
+/// `GET /api/fundamentals/:symbol/income-statement`
+///
+/// Returns the company's most recent quarterly income statement.
+async fn get_income_statement(
+    State(s): State<AppState>,
+    Path(raw): Path<String>,
+) -> Result<Json<Arc<Vec<IncomeStatement>>>, AppError> {
+    let symbol = Symbol::parse(&raw).ok_or(AppError::BadSymbol)?;
+
+    let data = s.fundamentals.income_statement(&symbol).await?;
 
     Ok(Json(data))
 }
