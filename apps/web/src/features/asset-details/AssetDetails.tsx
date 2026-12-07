@@ -4,6 +4,7 @@ import AssetChart from "./AssetChart.js";
 import useAssetDetails from "./../../hooks/useAssetDetails.js";
 import {
   formatNumTwoDecimals,
+  formatCompactNumber,
   getNumberColorClass,
 } from "../../utils/index.js";
 
@@ -71,7 +72,7 @@ export default function AssetDetails() {
                 {formatNumTwoDecimals(item.priceToEarningsRatioTTM)}
               </p>
               {incomeStatement && (
-                <p>EBITDA: {incomeStatement[0].ebitda?.toLocaleString('en-US')}</p>
+                <p>EBITDA: {formatCompactNumber(incomeStatement[0]?.ebitda ?? null)}</p>
               )}
               <p>
                 D/E Ratio (TTM):{" "}
