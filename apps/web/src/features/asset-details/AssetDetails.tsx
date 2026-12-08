@@ -23,14 +23,13 @@ export default function AssetDetails() {
 
   return (
     <main className="forager-app__main">
-      {loading && <p>Loading...</p>}
 
+      {loading && <p>Loading...</p>}
       {error && <p>Error: {error}</p>}
 
-
-      <div className="forager-app__asset-portal">
+      <div className="forager-asset-overview">
         {quote && (
-          <section>
+          <section className="forager-asset-overview__quote">
             <img
               src={`https://financialmodelingprep.com/image-stock/${quote.symbol}.png`}
               alt={`${quote.symbol} logo`}
@@ -49,45 +48,42 @@ export default function AssetDetails() {
             </div>
           </section>
         )}
-
         {history.length > 0 && <AssetChart data={history} />}
       </div>
 
-      {ratios.length > 0 && (
-        <section>
-          <h2>Key Stats</h2>
-          {ratios.map((item, index) => (
-            <div key={index}>
-              {quote && (
-                <p>Volume: {quote.volume.toLocaleString('en-US')}</p>
-              )}
-              {averageVolume20Day !== null && (
-                <p>
-                  Average Volume:{" "}
-                  {averageVolume20Day.toLocaleString("en-US", {
-                    maximumFractionDigits: 0,
-                  })}
-                </p>
-              )}
+      <div className="forager-asset-details">
+        {ratios.length > 0 && (
+          <>
+            <h2 className="forager-asset-details__title">Key Stats</h2>
+            {quote && (
+              <p>Volume: {quote.volume.toLocaleString('en-US')}</p>
+            )}
+            {averageVolume20Day !== null && (
               <p>
-                P/E Ratio (TTM):{" "}
-                {formatNumTwoDecimals(item.priceToEarningsRatioTTM)}
+                Average Volume:{" "}
+                {averageVolume20Day.toLocaleString("en-US", {
+                  maximumFractionDigits: 0,
+                })}
               </p>
-              {incomeStatement && (
-                <p>EBITDA: {formatCompactNumber(incomeStatement[0]?.ebitda ?? null)}</p>
-              )}
-              <p>
-                D/E Ratio (TTM):{" "}
-                {formatNumTwoDecimals(item.debtToEquityRatioTTM)}
-              </p>
-              <p>
-                FCF Per Share:{" "}
-                {formatNumTwoDecimals(item.freeCashFlowPerShareTTM)}
-              </p>
-            </div>
-          ))}
-        </section>
-      )}
+            )}
+            <p>
+              P/E Ratio (TTM):{" "}
+              {formatNumTwoDecimals(ratios[0].priceToEarningsRatioTTM)}
+            </p>
+            {incomeStatement && (
+              <p>EBITDA: {formatCompactNumber(incomeStatement[0]?.ebitda ?? null)}</p>
+            )}
+            <p>
+              D/E Ratio (TTM):{" "}
+              {formatNumTwoDecimals(ratios[0].debtToEquityRatioTTM)}
+            </p>
+            <p>
+              FCF Per Share:{" "}
+              {formatNumTwoDecimals(ratios[0].freeCashFlowPerShareTTM)}
+            </p>
+          </>
+        )}
+      </div>
     </main>
   );
 }
