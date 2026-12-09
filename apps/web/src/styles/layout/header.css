@@ -1,5 +1,6 @@
 .forager-app__header {
-  border-bottom: 1px solid #232323;
+  /* box-shadow: 0 0 1px 0 rgba(9, 30, 66, 0.08), 0 4px 8px 0 rgba(9, 30, 66, 0.08); */
+  border-bottom: 2px solid #ededed;
   padding: 0 2rem;
   display: flex;
   align-items: center;
