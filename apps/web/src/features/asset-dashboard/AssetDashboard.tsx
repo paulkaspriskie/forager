@@ -1,14 +1,14 @@
 
 import { useParams } from "react-router";
 import AssetChart from "./AssetChart.js";
-import useAssetDetails from "./../../hooks/useAssetDetails.js";
+import useAssetDetails from "../../hooks/useAssetDetails.js";
 import {
   formatNumTwoDecimals,
   formatCompactNumber,
   getNumberColorClass,
 } from "../../utils/index.js";
 
-export default function AssetDetails() {
+export default function AssetDashboard() {
   const { symbol } = useParams<{ symbol: string }>();
 
   const {
@@ -22,14 +22,14 @@ export default function AssetDetails() {
   } = useAssetDetails(symbol);
 
   return (
-    <main className="forager-app__main">
+    <main className="forager-app__main forager-asset-dashboard">
 
       {loading && <p>Loading...</p>}
       {error && <p>Error: {error}</p>}
 
-      <div className="forager-asset-overview">
+      <div className="forager-asset-dashboard__overview">
         {quote && (
-          <section className="forager-asset-overview__quote">
+          <section className="forager-asset-dashboard__overview-quote">
             <img
               src={`https://financialmodelingprep.com/image-stock/${quote.symbol}.png`}
               alt={`${quote.symbol} logo`}
@@ -51,10 +51,10 @@ export default function AssetDetails() {
         {history.length > 0 && <AssetChart data={history} />}
       </div>
 
-      <div className="forager-asset-details">
+      <div className="forager-asset-dashboard__details">
         {ratios.length > 0 && (
           <>
-            <h2 className="forager-asset-details__title">Key Stats</h2>
+            <h2 className="forager-asset-dashboard__details-title">Key Stats</h2>
             {quote && (
               <p>Volume: {quote.volume.toLocaleString('en-US')}</p>
             )}

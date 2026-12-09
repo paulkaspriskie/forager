@@ -109,7 +109,7 @@ export default function AssetChart({ data }: AssetChartProps) {
   }, [data]);
 
   return (
-    <section className="forager-asset-overview__chart">
+    <section className="forager-asset-dashboard__overview-chart">
       <div ref={chartContainerRef} />
     </section>
   );

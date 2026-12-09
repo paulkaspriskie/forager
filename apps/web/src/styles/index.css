@@ -2,4 +2,5 @@
 @import "./layout/header.css";
 @import "./layout/main.css";
 @import "./utilities/colors.css";
+@import "./features/asset-dashboard.css";
 @import "./features/search.css";
