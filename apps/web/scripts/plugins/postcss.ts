@@ -4,7 +4,7 @@ import path from "node:path";
 import postcss from "postcss";
 import postcssImport from "postcss-import";
 import autoprefixer from "autoprefixer";
-import postcssNesting from "postcss-nesting";
+import postcssNesting from "postcss-nested";
 
 const processor = postcss([
   postcssImport(),

@@ -2,7 +2,7 @@
   display: flex;
   box-sizing: border-box;
   overflow: hidden;
-  height: calc(100dvh - 56px);
+  height: calc(100dvh - 57px);
 
   .forager-asset-overview {
     padding: 0 2rem 2rem 2rem;
@@ -10,7 +10,7 @@
     flex-basis: 70%;
     flex-flow: column;
 
-    & > section.forager-asset-overview__quote {
+    &__quote {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -34,7 +34,7 @@
       }
     }
 
-    & > section.forager-asset-overview__chart {
+    &__chart {
       border: 1px solid #232323;
       border-radius: 6px;
       flex: 1;
