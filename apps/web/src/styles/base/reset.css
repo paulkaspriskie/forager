@@ -7,7 +7,12 @@ body {
   color: #232323;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 a:visited {
   color: inherit;
 }
-

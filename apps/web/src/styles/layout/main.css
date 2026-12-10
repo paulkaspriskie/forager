@@ -1,6 +1,3 @@
 .forager-app__main {
-  display: flex;
-  box-sizing: border-box;
-  overflow: hidden;
-  height: calc(100dvh - 57px);
+
 }

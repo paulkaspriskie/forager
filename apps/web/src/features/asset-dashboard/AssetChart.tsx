@@ -56,13 +56,12 @@ export default function AssetChart({ data }: AssetChartProps) {
     }
 
     const chart = createChart(container, {
-      width: container.clientWidth,
-      height: 400,
       autoSize: true,
+      height: 400,
       layout: {
         background: { color: "transparent" },
         textColor: "#c5c5c5",
-        attributionLogo: false
+        attributionLogo: false,
       },
       grid: {
         vertLines: { color: "#2b2b2b" },
@@ -94,16 +93,7 @@ export default function AssetChart({ data }: AssetChartProps) {
       to: candleData.length + 2,
     });
 
-    const resizeObserver = new ResizeObserver(() => {
-      chart.applyOptions({
-        width: container.clientWidth,
-      });
-    });
-
-    resizeObserver.observe(container);
-
     return () => {
-      resizeObserver.disconnect();
       chart.remove();
     };
   }, [data]);
