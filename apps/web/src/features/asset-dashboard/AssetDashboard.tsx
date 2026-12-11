@@ -79,6 +79,10 @@ export default function AssetDashboard() {
               {formatNumTwoDecimals(ratios[0].priceToEarningsRatioTTM)}
             </p>
             <p>
+              P/B Ratio (TTM):{" "}
+              {formatNumTwoDecimals(ratios[0].priceToBookRatioTTM)}
+            </p>
+            <p>
               D/E Ratio (TTM):{" "}
               {formatNumTwoDecimals(ratios[0].debtToEquityRatioTTM)}
             </p>

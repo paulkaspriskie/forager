@@ -21,8 +21,10 @@ interface HistoricalPrice {
 
 interface Ratio {
   priceToEarningsRatioTTM: number;
+  priceToBookRatioTTM: number;
   debtToEquityRatioTTM: number;
   freeCashFlowPerShareTTM: number;
+  
 }
 
 interface IncomeStatement {

@@ -1,10 +1,10 @@
 .forager-app__header {
-  /* box-shadow: 0 0 1px 0 rgba(9, 30, 66, 0.08), 0 4px 8px 0 rgba(9, 30, 66, 0.08); */
   border-bottom: 2px solid #ededed;
   padding: 0 2rem;
+  height: 55px;
   display: flex;
   align-items: center;
-  height: 55px;
+  justify-content: space-between;
 
   @media (width < 1180px) {
     padding: 0 1.5rem;
