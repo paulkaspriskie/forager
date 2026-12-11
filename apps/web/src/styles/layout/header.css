@@ -6,6 +6,10 @@
   align-items: center;
   height: 55px;
 
+  @media (width < 1180px) {
+    padding: 0 1.5rem;
+  }
+
   & > h1 {
     margin: 0;
     font-size: 18pt;

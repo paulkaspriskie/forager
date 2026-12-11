@@ -1,7 +1,14 @@
 .forager-app__search {
   padding: 0 1.5rem;
 
-  & > input { height: 30px; }
+  & > input { 
+    height: 30px;
+    font-size: 16px;
+
+    @media (width < 1180px) {
+      width: 100%;
+    }
+  }
 
   & > ul {
     z-index: 100;
@@ -31,5 +38,10 @@
     width: 100%;
     min-height: 120px;
     background-color: #F0F0F0;
+  }
+
+  @media (width < 1180px) {
+    flex: 1;
+    padding-right: 0;
   }
 }
