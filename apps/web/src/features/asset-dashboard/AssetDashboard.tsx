@@ -1,6 +1,7 @@
 
 import { useParams } from "react-router";
 import AssetChart from "./AssetChart.js";
+import PercentBar from "./PercentBar.js";
 import useAssetDetails from "../../hooks/useAssetDetails.js";
 import {
   formatNumTwoDecimals,
@@ -54,25 +55,29 @@ export default function AssetDashboard() {
       <div className="forager-asset-dashboard__details">
         {ratios.length > 0 && (
           <>
-            <h2 className="forager-asset-dashboard__details-title">Key Stats</h2>
-            {quote && (
-              <p>Volume: {quote.volume.toLocaleString('en-US')}</p>
+            <h3>Volume</h3>
+            {quote && averageVolume20Day !== null && (
+              <PercentBar
+                segments={[
+                  {
+                    label: `Volume: ${formatCompactNumber(quote.volume)}`,
+                    value: quote.volume,
+                    color: "#0091EA",
+                  },
+                  {
+                    label: `Avg. Volume (20D): ${formatCompactNumber(averageVolume20Day)}`,
+                    value: averageVolume20Day,
+                    color: "#80D8FF",
+                  },
+                ]}
+                showLabels={true}
+               />
             )}
-            {averageVolume20Day !== null && (
-              <p>
-                Average Volume:{" "}
-                {averageVolume20Day.toLocaleString("en-US", {
-                  maximumFractionDigits: 0,
-                })}
-              </p>
-            )}
+            <h3>Ratios</h3>
             <p>
               P/E Ratio (TTM):{" "}
               {formatNumTwoDecimals(ratios[0].priceToEarningsRatioTTM)}
             </p>
-            {incomeStatement && (
-              <p>EBITDA: {formatCompactNumber(incomeStatement[0]?.ebitda ?? null)}</p>
-            )}
             <p>
               D/E Ratio (TTM):{" "}
               {formatNumTwoDecimals(ratios[0].debtToEquityRatioTTM)}
@@ -81,6 +86,10 @@ export default function AssetDashboard() {
               FCF Per Share:{" "}
               {formatNumTwoDecimals(ratios[0].freeCashFlowPerShareTTM)}
             </p>
+            <h3>Income Statment</h3>
+            {incomeStatement && (
+              <p>EBITDA: {formatCompactNumber(incomeStatement[0]?.ebitda ?? null)}</p>
+            )}
           </>
         )}
       </div>

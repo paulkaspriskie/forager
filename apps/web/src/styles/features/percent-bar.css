@@ -1,0 +1,37 @@
+.percent-bar {
+  width: 100%;
+}
+
+.percent-bar__track {
+  display: flex;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: var(--color-border);
+}
+
+.percent-bar__segment {
+  height: 100%;
+  transition: width 200ms ease;
+}
+
+.percent-bar__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.percent-bar__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.percent-bar__legend-color {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
