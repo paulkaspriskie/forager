@@ -24,7 +24,6 @@ interface Ratio {
   priceToBookRatioTTM: number;
   debtToEquityRatioTTM: number;
   freeCashFlowPerShareTTM: number;
-  
 }
 
 interface IncomeStatement {

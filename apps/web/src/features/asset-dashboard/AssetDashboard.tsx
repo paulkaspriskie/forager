@@ -53,26 +53,26 @@ export default function AssetDashboard() {
       </div>
 
       <div className="forager-asset-dashboard__details">
+        <h3>Volume</h3>
+        {quote && averageVolume20Day !== null && (
+          <PercentBar
+            segments={[
+              {
+                label: `Volume: ${formatCompactNumber(quote.volume)}`,
+                value: quote.volume,
+                color: "#0091EA",
+              },
+              {
+                label: `Avg. Volume (20D): ${formatCompactNumber(averageVolume20Day)}`,
+                value: averageVolume20Day,
+                color: "#80D8FF",
+              },
+            ]}
+            showLabels={true}
+            />
+        )}
         {ratios.length > 0 && (
           <>
-            <h3>Volume</h3>
-            {quote && averageVolume20Day !== null && (
-              <PercentBar
-                segments={[
-                  {
-                    label: `Volume: ${formatCompactNumber(quote.volume)}`,
-                    value: quote.volume,
-                    color: "#0091EA",
-                  },
-                  {
-                    label: `Avg. Volume (20D): ${formatCompactNumber(averageVolume20Day)}`,
-                    value: averageVolume20Day,
-                    color: "#80D8FF",
-                  },
-                ]}
-                showLabels={true}
-               />
-            )}
             <h3>Ratios</h3>
             <p>
               P/E Ratio (TTM):{" "}
@@ -90,9 +90,16 @@ export default function AssetDashboard() {
               FCF Per Share:{" "}
               {formatNumTwoDecimals(ratios[0].freeCashFlowPerShareTTM)}
             </p>
-            <h3>Income Statment</h3>
+            <h3>Income Statment ({incomeStatement[0]?.period} {incomeStatement[0]?.fiscalYear})</h3>
             {incomeStatement && (
-              <p>EBITDA: {formatCompactNumber(incomeStatement[0]?.ebitda ?? null)}</p>
+              <>
+                <p>Revenue: {formatCompactNumber(incomeStatement[0]?.revenue)}</p>
+                <p>Net Income: {formatCompactNumber(incomeStatement[0]?.netIncome ?? null)}</p>
+                <p>Gross Profit: {formatCompactNumber(incomeStatement[0]?.grossProfit ?? null)}</p>
+                <p>Operating Expenses: {formatCompactNumber(incomeStatement[0]?.operatingExpenses ?? null)}</p>
+                <p>EBITDA: {formatCompactNumber(incomeStatement[0]?.ebitda ?? null)}</p>
+                <p>EPS: {formatCompactNumber(incomeStatement[0]?.eps ?? null)}</p>
+              </>
             )}
           </>
         )}
