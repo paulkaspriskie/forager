@@ -74,36 +74,36 @@ export default function AssetDashboard() {
           </>
         )}
         {ratios.length > 0 && (
-          <>
-            <h3>Ratios</h3>
-            <p>
+          <ul>
+            <li><h3>Ratios</h3></li>
+            <li>
               P/E Ratio (TTM):{" "}
               {formatNumTwoDecimals(ratios[0].priceToEarningsRatioTTM)}
-            </p>
-            <p>
+            </li>
+            <li>
               P/B Ratio (TTM):{" "}
               {formatNumTwoDecimals(ratios[0].priceToBookRatioTTM)}
-            </p>
-            <p>
+            </li>
+            <li>
               D/E Ratio (TTM):{" "}
               {formatNumTwoDecimals(ratios[0].debtToEquityRatioTTM)}
-            </p>
-            <p>
+            </li>
+            <li>
               FCF Per Share:{" "}
               {formatNumTwoDecimals(ratios[0].freeCashFlowPerShareTTM)}
-            </p>
-            <h3>Income Statment ({incomeStatement[0]?.period} {incomeStatement[0]?.fiscalYear})</h3>
-            {incomeStatement && (
-              <>
-                <p>Revenue: {formatCompactNumber(incomeStatement[0]?.revenue)}</p>
-                <p>Net Income: {formatCompactNumber(incomeStatement[0]?.netIncome ?? null)}</p>
-                <p>Gross Profit: {formatCompactNumber(incomeStatement[0]?.grossProfit ?? null)}</p>
-                <p>Operating Expenses: {formatCompactNumber(incomeStatement[0]?.operatingExpenses ?? null)}</p>
-                <p>EBITDA: {formatCompactNumber(incomeStatement[0]?.ebitda ?? null)}</p>
-                <p>EPS: {formatCompactNumber(incomeStatement[0]?.eps ?? null)}</p>
-              </>
-            )}
-          </>
+            </li>
+          </ul>
+        )}
+        {incomeStatement.length > 0 && (
+          <ul>
+            <li><h3>Income Statment ({incomeStatement[0]?.period} {incomeStatement[0]?.fiscalYear})</h3></li>
+            <li>Revenue: {formatCompactNumber(incomeStatement[0]?.revenue)}</li>
+            <li>Net Income: {formatCompactNumber(incomeStatement[0]?.netIncome ?? null)}</li>
+            <li>Gross Profit: {formatCompactNumber(incomeStatement[0]?.grossProfit ?? null)}</li>
+            <li>Operating Expenses: {formatCompactNumber(incomeStatement[0]?.operatingExpenses ?? null)}</li>
+            <li>EBITDA: {formatCompactNumber(incomeStatement[0]?.ebitda ?? null)}</li>
+            <li>EPS: {formatCompactNumber(incomeStatement[0]?.eps ?? null)}</li>
+          </ul>
         )}
       </div>
     </main>

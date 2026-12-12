@@ -18,3 +18,8 @@ body {
 a:visited {
   color: inherit;
 }
+
+ul {
+  list-style: none;
+  padding-left: 0;
+}

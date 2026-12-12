@@ -68,6 +68,17 @@
     flex: 1;
     min-width: 0;
     background-color: #f8f8f8;
+
+    & > ul {
+      margin-top: 1.5rem;
+      li:not(:first-child) {
+        padding: 0.4rem 0;
+      }
+
+      & > li > h3 {
+        margin: 0.8rem 0;
+      }
+    }
   }
 
   @media (width < 1180px) {
