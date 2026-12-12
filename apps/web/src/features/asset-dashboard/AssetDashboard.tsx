@@ -53,23 +53,25 @@ export default function AssetDashboard() {
       </div>
 
       <div className="forager-asset-dashboard__details">
-        <h3>Volume</h3>
         {quote && averageVolume20Day !== null && (
-          <PercentBar
-            segments={[
-              {
-                label: `Volume: ${formatCompactNumber(quote.volume)}`,
-                value: quote.volume,
-                color: "#0091EA",
-              },
-              {
-                label: `Avg. Volume (20D): ${formatCompactNumber(averageVolume20Day)}`,
-                value: averageVolume20Day,
-                color: "#80D8FF",
-              },
-            ]}
-            showLabels={true}
+          <>
+            <h3>Volume</h3>
+            <PercentBar
+              segments={[
+                {
+                  label: `Volume: ${formatCompactNumber(quote.volume)}`,
+                  value: quote.volume,
+                  color: "#0091EA",
+                },
+                {
+                  label: `Avg. Volume (20D): ${formatCompactNumber(averageVolume20Day)}`,
+                  value: averageVolume20Day,
+                  color: "#80D8FF",
+                },
+              ]}
+              showLabels={true}
             />
+          </>
         )}
         {ratios.length > 0 && (
           <>
