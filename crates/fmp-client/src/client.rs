@@ -202,6 +202,17 @@ impl FmpClient {
         }
     }
 
+    pub async fn annual_income_statement(
+        &self,
+        symbol: &str,
+    ) -> Result<Vec<IncomeStatement>, FmpError> {
+        self.get(
+            "income-statement",
+            &[("symbol", symbol), ("period", "annual"), ("limit", "5")],
+        )
+        .await
+    }
+
     /// Searches for symbols using FMP's `/search-symbol` endpoint.
     pub async fn search_symbols(
         &self,

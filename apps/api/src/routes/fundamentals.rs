@@ -31,6 +31,10 @@ pub fn router() -> Router<AppState> {
             "/fundamentals/:symbol/income-statement",
             get(get_income_statement),
         )
+        .route(
+            "/fundamentals/:symbol/income-statement/annual",
+            get(get_annual_income_statement),
+        )
 }
 
 /// `GET /api/fundamentals/:symbol/ratios`
@@ -97,6 +101,17 @@ async fn get_income_statement(
     let symbol = Symbol::parse(&raw).ok_or(AppError::BadSymbol)?;
 
     let data = s.fundamentals.income_statement(&symbol).await?;
+
+    Ok(Json(data))
+}
+
+async fn get_annual_income_statement(
+    State(s): State<AppState>,
+    Path(raw): Path<String>,
+) -> Result<Json<Arc<Vec<IncomeStatement>>>, AppError> {
+    let symbol = Symbol::parse(&raw).ok_or(AppError::BadSymbol)?;
+
+    let data = s.fundamentals.annual_income_statement(&symbol).await?;
 
     Ok(Json(data))
 }
