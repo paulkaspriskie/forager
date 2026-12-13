@@ -2,6 +2,7 @@
 import { useParams } from "react-router";
 import AssetChart from "./AssetChart.js";
 import PercentBar from "./PercentBar.js";
+import BarChart from ".//BarChart.js";
 import useAssetDetails from "../../hooks/useAssetDetails.js";
 import {
   formatNumTwoDecimals,

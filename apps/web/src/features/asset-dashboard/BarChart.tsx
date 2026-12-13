@@ -1,0 +1,176 @@
+export interface BarDataset {
+  label: string;
+  color: string;
+  values: number[];
+}
+
+interface BarChartProps {
+  labels: string[];
+  datasets: BarDataset[];
+  height?: number;
+  orientation?: "vertical" | "horizontal";
+}
+
+export default function BarChart({
+  labels,
+  datasets,
+  height = 300,
+  orientation = "vertical",
+}: BarChartProps) {
+  const width = 800;
+
+  const padding = {
+    top: 20,
+    right: 20,
+    bottom: 40,
+    left: orientation === "horizontal" ? 100 : 20,
+  };
+
+  const chartWidth = width - padding.left - padding.right;
+  const chartHeight = height - padding.top - padding.bottom;
+
+  const allValues = datasets.flatMap((dataset) => dataset.values);
+
+  const maxValue = Math.max(0, ...allValues);
+  const minValue = Math.min(0, ...allValues);
+
+  const range = maxValue - minValue || 1;
+
+  const zeroX =
+    padding.left + (Math.abs(minValue) / range) * chartWidth;
+
+  const zeroY =
+    padding.top + (maxValue / range) * chartHeight;
+
+  const groupWidth =
+    (orientation === "vertical" ? chartWidth : chartHeight) /
+    labels.length;
+
+  const barWidth = groupWidth / (datasets.length + 1);
+
+  const getBarWidth = (value: number) =>
+    (Math.abs(value) / range) *
+    (orientation === "vertical" ? chartHeight : chartWidth);
+
+  return (
+    <div className={`forager-bar-chart forager-bar-chart--${orientation}`}>
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="none"
+        role="img"
+        aria-label="Bar chart"
+      >
+        {/* Zero baseline */}
+        {orientation === "vertical" ? (
+          <line
+            x1={padding.left}
+            y1={zeroY}
+            x2={width - padding.right}
+            y2={zeroY}
+            className="forager-bar-chart__baseline"
+          />
+        ) : (
+          <line
+            x1={zeroX}
+            y1={0}
+            x2={zeroX}
+            y2={height}
+            className="forager-bar-chart__baseline"
+          />
+        )}
+
+        {/* Bars */}
+        {labels.map((label, labelIndex) => {
+          const groupX =
+            orientation === "vertical"
+              ? padding.left + labelIndex * groupWidth
+              : padding.top + labelIndex * groupWidth;
+
+          return (
+            <g key={label}>
+              {datasets.map((dataset, datasetIndex) => {
+                const value = dataset.values[labelIndex] ?? 0;
+                const size = getBarWidth(value);
+
+                const offset =
+                  (groupWidth - datasets.length * barWidth) / 2 +
+                  datasetIndex * barWidth;
+
+                if (orientation === "vertical") {
+                  const x = groupX + offset;
+                  const y =
+                    value >= 0 ? zeroY - size : zeroY;
+
+                  return (
+                    <rect
+                      key={dataset.label}
+                      x={x}
+                      y={y}
+                      width={barWidth * 0.8}
+                      height={size}
+                      fill={dataset.color}
+                      rx={2}
+                    />
+                  );
+                }
+
+                const y = groupX + offset;
+                const x = value >= 0 ? zeroX : zeroX - size;
+
+                return (
+                  <rect
+                    key={dataset.label}
+                    x={x}
+                    y={y}
+                    width={size}
+                    height={barWidth * 0.8}
+                    fill={dataset.color}
+                    rx={2}
+                  />
+                );
+              })}
+
+              {/* Category labels */}
+              {orientation === "vertical" ? (
+                <text
+                  x={groupX + groupWidth / 2}
+                  y={height - 12}
+                  textAnchor="middle"
+                  className="forager-bar-chart__label"
+                >
+                  {label}
+                </text>
+              ) : (
+                <text
+                  x={padding.left - 10}
+                  y={groupX + groupWidth / 2}
+                  textAnchor="end"
+                  dominantBaseline="middle"
+                  className="forager-bar-chart__label"
+                >
+                  {label}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+
+      {/* Legend */}
+      <div className="forager-bar-chart__legend">
+        {datasets.map((dataset) => (
+          <div
+            key={dataset.label}
+            className="forager-bar-chart__legend-item"
+          >
+            <span
+              className="forager-bar-chart__legend-color"
+              style={{ backgroundColor: dataset.color }}
+            />
+            <span>{dataset.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
