@@ -64,20 +64,23 @@
 
   &__details {
     border-left: 2px solid #ededed;
-    padding: 0 2rem;
+    padding: 0.5rem 2rem;
     flex: 1;
     min-width: 0;
     background-color: #f8f8f8;
 
-    & > ul {
-      margin-top: 1.5rem;
-      li:not(:first-child) {
-        padding: 0.4rem 0;
-      }
+    & > section > h3 { margin: 0.8rem 0; }
 
-      & > li > h3 {
-        margin: 0.8rem 0;
-      }
+    & > section > ul {
+      margin: 0.5rem 0;
+    }
+
+    & > section > div.percent-bar {
+      padding: 0.5rem 0;
+    }
+
+    & > section > ul > li {
+      padding: 0.4rem 0;
     }
   }
 

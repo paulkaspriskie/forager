@@ -21,9 +21,9 @@ export default function BarChart({
 
   const padding = {
     top: 20,
-    right: 20,
+    right: 0,
     bottom: 40,
-    left: orientation === "horizontal" ? 100 : 20,
+    left: orientation === "horizontal" ? 100 : 0,
   };
 
   const chartWidth = width - padding.left - padding.right;
@@ -78,6 +78,15 @@ export default function BarChart({
             className="forager-bar-chart__baseline"
           />
         )}
+
+        {/* Left border */}
+        <line
+          x1={0}
+          y1={padding.top}
+          x2={0}
+          y2={height - padding.bottom}
+          className="forager-bar-chart__border"
+        />
 
         {/* Bars */}
         {labels.map((label, labelIndex) => {

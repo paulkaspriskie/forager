@@ -55,7 +55,7 @@ export default function AssetDashboard() {
 
       <div className="forager-asset-dashboard__details">
         {quote && averageVolume20Day !== null && (
-          <>
+          <section>
             <h3>Volume</h3>
             <PercentBar
               segments={[
@@ -72,39 +72,63 @@ export default function AssetDashboard() {
               ]}
               showLabels={true}
             />
-          </>
+          </section>
         )}
         {ratios.length > 0 && (
-          <ul>
-            <li><h3>Ratios</h3></li>
-            <li>
-              P/E Ratio (TTM):{" "}
-              {formatNumTwoDecimals(ratios[0].priceToEarningsRatioTTM)}
-            </li>
-            <li>
-              P/B Ratio (TTM):{" "}
-              {formatNumTwoDecimals(ratios[0].priceToBookRatioTTM)}
-            </li>
-            <li>
-              D/E Ratio (TTM):{" "}
-              {formatNumTwoDecimals(ratios[0].debtToEquityRatioTTM)}
-            </li>
-            <li>
-              FCF Per Share:{" "}
-              {formatNumTwoDecimals(ratios[0].freeCashFlowPerShareTTM)}
-            </li>
-          </ul>
+          <section>
+            <h3>Ratios</h3>
+            <ul>
+              <li>
+                P/E Ratio (TTM):{" "}
+                {formatNumTwoDecimals(ratios[0].priceToEarningsRatioTTM)}
+              </li>
+              <li>
+                P/B Ratio (TTM):{" "}
+                {formatNumTwoDecimals(ratios[0].priceToBookRatioTTM)}
+              </li>
+              <li>
+                D/E Ratio (TTM):{" "}
+                {formatNumTwoDecimals(ratios[0].debtToEquityRatioTTM)}
+              </li>
+              <li>
+                FCF Per Share:{" "}
+                {formatNumTwoDecimals(ratios[0].freeCashFlowPerShareTTM)}
+              </li>
+            </ul>
+          </section>
         )}
         {incomeStatement.length > 0 && (
-          <ul>
-            <li><h3>Income Statment ({incomeStatement[0]?.period} {incomeStatement[0]?.fiscalYear})</h3></li>
-            <li>Revenue: {formatCompactNumber(incomeStatement[0]?.revenue)}</li>
-            <li>Net Income: {formatCompactNumber(incomeStatement[0]?.netIncome ?? null)}</li>
-            <li>Gross Profit: {formatCompactNumber(incomeStatement[0]?.grossProfit ?? null)}</li>
-            <li>Operating Expenses: {formatCompactNumber(incomeStatement[0]?.operatingExpenses ?? null)}</li>
-            <li>EBITDA: {formatCompactNumber(incomeStatement[0]?.ebitda ?? null)}</li>
-            <li>EPS: {formatCompactNumber(incomeStatement[0]?.eps ?? null)}</li>
-          </ul>
+          <section>
+            <h3>Income Statment ({incomeStatement[0]?.period} {incomeStatement[0]?.fiscalYear})</h3>
+            <ul>
+              <li>Revenue: {formatCompactNumber(incomeStatement[0]?.revenue)}</li>
+              <li>Net Income: {formatCompactNumber(incomeStatement[0]?.netIncome ?? null)}</li>
+              <li>Gross Profit: {formatCompactNumber(incomeStatement[0]?.grossProfit ?? null)}</li>
+              <li>Operating Expenses: {formatCompactNumber(incomeStatement[0]?.operatingExpenses ?? null)}</li>
+              <li>EBITDA: {formatCompactNumber(incomeStatement[0]?.ebitda ?? null)}</li>
+              <li>EPS: {formatCompactNumber(incomeStatement[0]?.eps ?? null)}</li>
+            </ul>
+            <BarChart
+              labels={["Q3"]}
+              datasets={[
+                {
+                  label: "Revenue",
+                  color: "#2196F3",
+                  values: [ incomeStatement[0]?.revenue ?? 0 ],
+                },
+                {
+                  label: "Net Income",
+                  color: "#4CAF50",
+                  values: [incomeStatement[0]?.netIncome ?? null ?? 0],
+                },
+                {
+                  label: "Gross Profit",
+                  color: "#FF9800",
+                  values: [incomeStatement[0]?.grossProfit ?? null ?? 0],
+                },
+              ]}
+            />
+          </section>
         )}
       </div>
     </main>
