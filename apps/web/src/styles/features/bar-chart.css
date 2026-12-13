@@ -29,7 +29,7 @@
   /* justify-content: center; */
   flex-wrap: wrap;
   gap: 16px;
-  margin-top: 12px;
+  /* margin-top: 12px; */
 }
 
 .forager-bar-chart__legend-item {
