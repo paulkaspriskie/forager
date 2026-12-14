@@ -114,7 +114,7 @@ export default function AssetDashboard() {
                   <li>EPS: {formatCompactNumber(incomeStatement[0]?.eps ?? null)}</li>
                 </ul>
                 <BarChart
-                  labels={["Q3"]}
+                  labels={[`${incomeStatement[0]?.period}`]}
                   datasets={[
                     {
                       label: "Revenue",

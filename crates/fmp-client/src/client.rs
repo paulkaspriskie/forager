@@ -191,7 +191,7 @@ impl FmpClient {
         let v: Vec<IncomeStatement> = self
             .get(
                 "income-statement",
-                &[("symbol", symbol), ("period", "quarter"), ("limit", "1")],
+                &[("symbol", symbol), ("period", "quarter"), ("limit", "5")],
             )
             .await?;
 
