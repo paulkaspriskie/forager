@@ -22,6 +22,16 @@ export function formatCompactNumber(value: number | null): string {
   return value.toFixed(2);
 }
 
+export function formatAbbreviateYear(year: number | string): string {
+  const yearStr = String(year).trim();
+
+  if (!/^\d{4}$/.test(yearStr)) {
+    throw new Error(`Invalid year format: "${year}". Expected a 4-digit year.`);
+  }
+
+  return `\u2019${yearStr.slice(-2)}`;
+}
+
 export function getNumberColorClass(value: number): string {
   return value < 0 ? "text-color-negative" : "text-color-positive";
 }

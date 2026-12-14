@@ -6,6 +6,7 @@ import BarChart from "./BarChart.js";
 import Loader from "./Loader.js";
 import useAssetDetails from "../../hooks/useAssetDetails.js";
 import {
+  formatAbbreviateYear,
   formatNumTwoDecimals,
   formatCompactNumber,
   getNumberColorClass,
@@ -114,7 +115,7 @@ export default function AssetDashboard() {
                   <li>EPS: {formatCompactNumber(incomeStatement[0]?.eps ?? null)}</li>
                 </ul>
                 <BarChart
-                  labels={[`${incomeStatement[0]?.period}`]}
+                  labels={[`${incomeStatement[0]?.period} ${formatAbbreviateYear(incomeStatement[0]?.fiscalYear ?? 0)}`]}
                   datasets={[
                     {
                       label: "Revenue",
