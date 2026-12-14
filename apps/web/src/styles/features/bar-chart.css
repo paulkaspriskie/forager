@@ -1,11 +1,13 @@
 
 .forager-bar-chart {
   width: 100%;
+  min-width: 0;
 }
 
 .forager-bar-chart svg {
   display: block;
   width: 100%;
+  height: auto;
   overflow: visible;
 }
 
@@ -21,7 +23,8 @@
 
 .forager-bar-chart__label {
   fill: var(--text-secondary, #888);
-  font-size: 12px;
+  font-family: inherit;
+  font-weight: 500;
 }
 
 .forager-bar-chart__legend {
@@ -29,14 +32,14 @@
   /* justify-content: center; */
   flex-wrap: wrap;
   gap: 16px;
-  /* margin-top: 12px; */
+  margin-top: 6px;
 }
 
 .forager-bar-chart__legend-item {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .forager-bar-chart__legend-color {

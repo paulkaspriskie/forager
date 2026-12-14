@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from "react";
+
 export interface BarDataset {
   label: string;
   color: string;
@@ -19,10 +21,40 @@ export default function BarChart({
 }: BarChartProps) {
   const width = 800;
 
+  // Track the rendered SVG width to compensate for text scaling.
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [svgScale, setSvgScale] = useState(1);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+
+    const updateScale = () => {
+      const renderedWidth = svg.getBoundingClientRect().width;
+
+      if (renderedWidth > 0) {
+        setSvgScale(renderedWidth / width);
+      }
+    };
+
+    // Set initial scale.
+    updateScale();
+
+    // Track changes to the SVG's rendered dimensions.
+    const observer = new ResizeObserver(updateScale);
+
+    observer.observe(svg);
+
+    return () => observer.disconnect();
+  }, [width]);
+
+  // Compensate for SVG scaling to maintain a 14px rendered font.
+  const labelFontSize = 14 / svgScale;
+
   const padding = {
     top: 20,
     right: 0,
-    bottom: 40,
+    bottom: orientation === "vertical" ? 40 / svgScale : 40,
     left: orientation === "horizontal" ? 100 : 0,
   };
 
@@ -55,8 +87,8 @@ export default function BarChart({
   return (
     <div className={`forager-bar-chart forager-bar-chart--${orientation}`}>
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${width} ${height}`}
-        preserveAspectRatio="none"
         role="img"
         aria-label="Bar chart"
       >
@@ -96,7 +128,7 @@ export default function BarChart({
               : padding.top + labelIndex * groupWidth;
 
           return (
-            <g key={label}>
+            <g key={`${label}-${labelIndex}`}>
               {datasets.map((dataset, datasetIndex) => {
                 const value = dataset.values[labelIndex] ?? 0;
                 const size = getBarWidth(value);
@@ -107,8 +139,7 @@ export default function BarChart({
 
                 if (orientation === "vertical") {
                   const x = groupX + offset;
-                  const y =
-                    value >= 0 ? zeroY - size : zeroY;
+                  const y = value >= 0 ? zeroY - size : zeroY;
 
                   return (
                     <rect
@@ -143,9 +174,10 @@ export default function BarChart({
               {orientation === "vertical" ? (
                 <text
                   x={groupX + groupWidth / 2}
-                  y={height - 12}
+                  y={height - 12 / svgScale}
                   textAnchor="middle"
                   className="forager-bar-chart__label"
+                  style={{ fontSize: `${labelFontSize}px` }}
                 >
                   {label}
                 </text>
@@ -156,6 +188,7 @@ export default function BarChart({
                   textAnchor="end"
                   dominantBaseline="middle"
                   className="forager-bar-chart__label"
+                  style={{ fontSize: `${labelFontSize}px` }}
                 >
                   {label}
                 </text>
