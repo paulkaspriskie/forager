@@ -1,7 +1,7 @@
 
 import { useParams } from "react-router";
+import { PercentBar } from '@moxie-design/react';
 import AssetChart from "./AssetChart.js";
-import PercentBar from "./PercentBar.js";
 import BarChart from "./BarChart.js";
 import Loader from "./Loader.js";
 import useAssetDetails from "../../hooks/useAssetDetails.js";
