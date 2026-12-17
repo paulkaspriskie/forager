@@ -1,8 +1,7 @@
 
 import { useParams } from "react-router";
-import { PercentBar } from '@moxie-design/react';
+import { BarGraph, PercentBar } from '@moxie-design/react';
 import AssetChart from "./AssetChart.js";
-import BarChart from "./BarChart.js";
 import Loader from "./Loader.js";
 import useAssetDetails from "../../hooks/useAssetDetails.js";
 import {
@@ -114,7 +113,7 @@ export default function AssetDashboard() {
                   <li>EBITDA: {formatCompactNumber(incomeStatement[0]?.ebitda)}</li>
                   <li>EPS: {formatCompactNumber(incomeStatement[0]?.eps ?? null)}</li>
                 </ul>
-                <BarChart
+                <BarGraph
                   labels={[`${incomeStatement[0]?.period} ${formatAbbreviateYear(incomeStatement[0]?.fiscalYear ?? 0)}`]}
                   datasets={[
                     {
