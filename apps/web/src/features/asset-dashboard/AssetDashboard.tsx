@@ -1,8 +1,11 @@
 
 import { useParams } from "react-router";
-import { BarGraph, PercentBar } from '@moxie-design/react';
+import { 
+  BarGraph,
+  Loader,
+  PercentBar 
+} from '@moxie-design/react';
 import AssetChart from "./AssetChart.js";
-import Loader from "./Loader.js";
 import useAssetDetails from "../../hooks/useAssetDetails.js";
 import {
   formatAbbreviateYear,
@@ -27,9 +30,7 @@ export default function AssetDashboard() {
   return (
     <main className="forager-app__main forager-asset-dashboard">
       {loading ? (
-        <div className="forager-loader">
-          <Loader size={70} />
-        </div>
+        <Loader size={70} centered={true} />
       ) : error ? (
         <p>Error: {error}</p>
       ) : (
