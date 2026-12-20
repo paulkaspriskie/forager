@@ -3,7 +3,8 @@ import { useParams } from "react-router";
 import { 
   BarGraph,
   Loader,
-  PercentBar 
+  PercentBar,
+  PercentBarSegment,
 } from '@moxie-design/react';
 import AssetChart from "./AssetChart.js";
 import useAssetDetails from "../../hooks/useAssetDetails.js";
@@ -63,21 +64,18 @@ export default function AssetDashboard() {
             {quote && averageVolume20Day !== null && (
               <section>
                 <h3>Volume</h3>
-                <PercentBar
-                  segments={[
-                    {
-                      label: `Volume: ${formatCompactNumber(quote.volume)}`,
-                      value: quote.volume,
-                      color: "#0091EA",
-                    },
-                    {
-                      label: `Avg. Volume (20D): ${formatCompactNumber(averageVolume20Day)}`,
-                      value: averageVolume20Day,
-                      color: "#80D8FF",
-                    },
-                  ]}
-                  showLabels={true}
-                />
+                <PercentBar showLabels>
+                  <PercentBarSegment
+                    label={`Volume: ${formatCompactNumber(quote.volume)}`}
+                    value={quote.volume}
+                    color="#0091EA"
+                  />
+                  <PercentBarSegment
+                    label={`Avg. Volume (20D): ${formatCompactNumber(averageVolume20Day)}`}
+                    value={averageVolume20Day}
+                    color="#80D8FF"
+                  />
+                </PercentBar>
               </section>
             )}
             {ratios.length > 0 && (
