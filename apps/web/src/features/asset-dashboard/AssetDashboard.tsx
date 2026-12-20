@@ -28,6 +28,9 @@ export default function AssetDashboard() {
     error,
   } = useAssetDetails(symbol);
 
+  // The API returns quarters newest-first; chart them oldest → newest.
+  const quartersChronological = [...incomeStatement].reverse();
+
   return (
     <main className="forager-app__main forager-asset-dashboard">
       {loading ? (
@@ -113,22 +116,24 @@ export default function AssetDashboard() {
                   <li>EPS: {formatCompactNumber(incomeStatement[0]?.eps ?? null)}</li>
                 </ul>
                 <BarGraph
-                  labels={[`${incomeStatement[0]?.period} ${formatAbbreviateYear(incomeStatement[0]?.fiscalYear ?? 0)}`]}
+                  labels={quartersChronological.map(
+                    (q) => `${q.period} ${formatAbbreviateYear(q.fiscalYear ?? 0)}`,
+                  )}
                   datasets={[
                     {
                       label: "Revenue",
                       color: "#2196F3",
-                      values: [ incomeStatement[0]?.revenue ?? 0 ],
+                      values: quartersChronological.map((q) => q.revenue ?? 0),
                     },
                     {
                       label: "Net Income",
                       color: "#4CAF50",
-                      values: [incomeStatement[0]?.netIncome ?? 0],
+                      values: quartersChronological.map((q) => q.netIncome ?? 0),
                     },
                     {
                       label: "Gross Profit",
                       color: "#FF9800",
-                      values: [incomeStatement[0]?.grossProfit ?? 0],
+                      values: quartersChronological.map((q) => q.grossProfit ?? 0),
                     },
                   ]}
                 />
