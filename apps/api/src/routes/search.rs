@@ -5,7 +5,7 @@ use axum::{
     routing::get,
     Json, Router,
 };
-use fmp_client::SearchResult;
+use market_data::SearchResult;
 use serde::Deserialize;
 
 use crate::{error::AppError, state::AppState};

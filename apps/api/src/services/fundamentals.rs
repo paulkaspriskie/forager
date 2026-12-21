@@ -5,7 +5,7 @@
 //! which keeps upstream calls (and FMP quota use) to a minimum.
 
 use crate::{error::AppError, symbol::Symbol};
-use fmp_client::{FmpClient, FmpError, IncomeStatement, Ratios};
+use market_data::{MarketDataClient, MarketDataError, IncomeStatement, Ratios};
 use moka::future::Cache;
 use std::{sync::Arc, time::Duration};
 
@@ -17,7 +17,7 @@ type RatiosKey = Symbol;
 
 /// Fetches and caches fundamentals data from FMP.
 ///
-/// Holds a cheap-to-clone [`FmpClient`] and an in-memory cache. It is
+/// Holds a cheap-to-clone [`MarketDataClient`] and an in-memory cache. It is
 /// intended to be created once at startup and shared across requests behind
 /// an [`Arc`].
 ///
@@ -32,7 +32,7 @@ type RatiosKey = Symbol;
 ///   request, which also means repeated requests for unavailable data each
 ///   cost an upstream call.
 pub struct FundamentalsService {
-    fmp: FmpClient,
+    client: MarketDataClient,
     ratios: Cache<RatiosKey, Arc<Vec<Ratios>>>,
     income_statements: Cache<Symbol, Arc<Vec<IncomeStatement>>>,
     annual_income_statements: Cache<Symbol, Arc<Vec<IncomeStatement>>>,
@@ -42,9 +42,9 @@ impl FundamentalsService {
     /// Creates a new service backed by the given FMP client.
     ///
     /// The cache starts empty.
-    pub fn new(fmp: FmpClient) -> Self {
+    pub fn new(client: MarketDataClient) -> Self {
         Self {
-            fmp,
+            client,
             ratios: Cache::builder()
                 .max_capacity(2_000)
                 .time_to_live(Duration::from_secs(6 * 60 * 60))
@@ -74,16 +74,16 @@ impl FundamentalsService {
     ///   unexpected status, or unparseable response).
     pub async fn ratios(&self, symbol: &Symbol) -> Result<Arc<Vec<Ratios>>, AppError> {
         let key = symbol.clone();
-        let fmp = self.fmp.clone();
+        let client = self.client.clone();
         let sym = symbol.clone();
 
         self.ratios
             .try_get_with(
                 key,
-                async move { fmp.ratios(sym.as_str()).await.map(Arc::new) },
+                async move { client.ratios(sym.as_str()).await.map(Arc::new) },
             )
             .await
-            .map_err(|e: Arc<FmpError>| e.into())
+            .map_err(|e: Arc<MarketDataError>| e.into())
     }
 
     /// Returns the latest quarterly income statement for `symbol`.
@@ -95,15 +95,15 @@ impl FundamentalsService {
         symbol: &Symbol,
     ) -> Result<Arc<Vec<IncomeStatement>>, AppError> {
         let key = symbol.clone();
-        let fmp = self.fmp.clone();
+        let client = self.client.clone();
         let sym = symbol.clone();
 
         self.income_statements
             .try_get_with(key, async move {
-                fmp.income_statement(sym.as_str()).await.map(Arc::new)
+                client.income_statement(sym.as_str()).await.map(Arc::new)
             })
             .await
-            .map_err(|e: Arc<FmpError>| e.into())
+            .map_err(|e: Arc<MarketDataError>| e.into())
     }
 
     /// Returns the latest five annual income statements for `symbol`.
@@ -115,16 +115,16 @@ impl FundamentalsService {
         symbol: &Symbol,
     ) -> Result<Arc<Vec<IncomeStatement>>, AppError> {
         let key = symbol.clone();
-        let fmp = self.fmp.clone();
+        let client = self.client.clone();
         let sym = symbol.clone();
 
         self.annual_income_statements
             .try_get_with(key, async move {
-                fmp.annual_income_statement(sym.as_str())
+                client.annual_income_statement(sym.as_str())
                     .await
                     .map(Arc::new)
             })
             .await
-            .map_err(|e: Arc<FmpError>| e.into())
+            .map_err(|e: Arc<MarketDataError>| e.into())
     }
 }

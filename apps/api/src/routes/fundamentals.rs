@@ -12,7 +12,7 @@ use axum::{
     routing::get,
     Json, Router,
 };
-use fmp_client::{IncomeStatement, Ratios};
+use market_data::{IncomeStatement, Ratios};
 use std::sync::Arc;
 
 /// Builds the router for fundamentals routes.

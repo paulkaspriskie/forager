@@ -38,7 +38,7 @@ use std::sync::Arc;
 ///
 /// 1. Create the service in `services/` and add it to `services/mod.rs`.
 /// 2. Add an `Arc<NewService>` field below.
-/// 3. Construct it in `main`, passing `fmp.clone()` if it needs the client.
+/// 3. Construct it in `main`, passing `client.clone()` if it needs the client.
 #[derive(Clone)]
 pub struct AppState {
     /// Real-time quotes. Short-lived cache (10 seconds).

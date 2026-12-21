@@ -4,7 +4,7 @@
 
 use std::{sync::Arc, time::Duration};
 
-use fmp_client::{FmpClient, SearchResult};
+use market_data::{MarketDataClient, SearchResult};
 use moka::future::Cache;
 
 use crate::error::AppError;
@@ -14,15 +14,15 @@ type SearchKey = (String, u32);
 
 /// Fetches and caches symbol search results from FMP.
 pub struct SearchService {
-    fmp: FmpClient,
+    client: MarketDataClient,
     results: Cache<SearchKey, Arc<Vec<SearchResult>>>,
 }
 
 impl SearchService {
     /// Creates a new service backed by the given FMP client.
-    pub fn new(fmp: FmpClient) -> Self {
+    pub fn new(client: MarketDataClient) -> Self {
         Self {
-            fmp,
+            client,
             results: Cache::builder()
                 .max_capacity(1_000)
                 .time_to_live(Duration::from_secs(15 * 60))
@@ -42,11 +42,11 @@ impl SearchService {
         let query = query.trim().to_string();
         let limit = limit.clamp(1, 10);
         let key = (query.clone(), limit);
-        let fmp = self.fmp.clone();
+        let client = self.client.clone();
 
         self.results
             .try_get_with(key, async move {
-                fmp.search_symbols(&query, limit).await.map(Arc::new)
+                client.search_symbols(&query, limit).await.map(Arc::new)
             })
             .await
             .map_err(|e| {

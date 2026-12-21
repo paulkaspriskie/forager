@@ -10,7 +10,7 @@ use axum::{
     response::{IntoResponse, Response},
     Json,
 };
-use fmp_client::FmpError;
+use market_data::MarketDataError;
 use std::sync::Arc;
 
 /// Errors that can be returned to API clients.
@@ -27,7 +27,7 @@ use std::sync::Arc;
 /// | `Upstream`  | `502`  | Any other failure talking to FMP           |
 ///
 /// Handlers can use `?` on anything that converts into `AppError`, which
-/// today means `Arc<FmpError>` (the error type moka hands back from its
+/// today means `Arc<MarketDataError>` (the error type moka hands back from its
 /// cache lookups).
 #[derive(Debug, thiserror::Error)]
 pub enum AppError {
@@ -56,21 +56,21 @@ pub enum AppError {
 
 /// Converts a failed upstream call into an [`AppError`].
 ///
-/// Takes an `Arc<FmpError>` because that is what moka's `try_get_with`
+/// Takes an `Arc<MarketDataError>` because that is what moka's `try_get_with`
 /// returns: when several requests wait on the same fetch, they all share
 /// one error value.
 ///
-/// - [`FmpError::NotFound`] becomes [`AppError::NotFound`] and is not
+/// - [`MarketDataError::NotFound`] becomes [`AppError::NotFound`] and is not
 ///   logged, since it is an ordinary outcome for a mistyped ticker.
 /// - Every other variant becomes [`AppError::Upstream`] and is logged at
 ///   `error` level with the full cause. This log line is the place to look
 ///   when a client reports a generic `502`.
-impl From<Arc<FmpError>> for AppError {
-    fn from(e: Arc<FmpError>) -> Self {
+impl From<Arc<MarketDataError>> for AppError {
+    fn from(e: Arc<MarketDataError>) -> Self {
         match *e {
-            FmpError::NotFound => AppError::NotFound,
+            MarketDataError::NotFound => AppError::NotFound,
             _ => {
-                tracing::error!(error = %e, "fmp request failed");
+                tracing::error!(error = %e, "market data request failed");
                 AppError::Upstream
             }
         }

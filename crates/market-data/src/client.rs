@@ -15,14 +15,14 @@ use std::time::Duration;
 /// Base URL for FMP's `stable` endpoints. Paths are appended to this.
 const BASE: &str = "https://financialmodelingprep.com/stable";
 
-/// Errors returned by [`FmpClient`].
+/// Errors returned by [`MarketDataClient`].
 ///
 /// Variants carry details for server-side logging. They are meant to be
 /// mapped to a coarse, client-safe error by the caller, not shown to end
-/// users: [`Status`](FmpError::Status) and [`Http`](FmpError::Http) can
+/// users: [`Status`](MarketDataError::Status) and [`Http`](MarketDataError::Http) can
 /// reveal information about the data provider.
 #[derive(Debug, thiserror::Error)]
-pub enum FmpError {
+pub enum MarketDataError {
     /// The request failed before a usable response was received, or the
     /// response body could not be read or decoded.
     ///
@@ -64,12 +64,12 @@ pub enum FmpError {
 /// `Debug` is intentionally not derived, so the API key can't end up in a
 /// log line through `{:?}`.
 #[derive(Clone)]
-pub struct FmpClient {
+pub struct MarketDataClient {
     http: Client,
     api_key: String,
 }
 
-impl FmpClient {
+impl MarketDataClient {
     /// Creates a client that authenticates with `api_key`.
     ///
     /// Requests time out after 10 seconds. The key is sent as the `apikey`
@@ -96,14 +96,14 @@ impl FmpClient {
     ///
     /// # Errors
     ///
-    /// - [`FmpError::Http`] on transport failure, timeout, or a body that
+    /// - [`MarketDataError::Http`] on transport failure, timeout, or a body that
     ///   doesn't deserialize into `T`.
-    /// - [`FmpError::Status`] on any non-2xx response.
+    /// - [`MarketDataError::Status`] on any non-2xx response.
     async fn get<T: DeserializeOwned>(
         &self,
         path: &str,
         query: &[(&str, &str)],
-    ) -> Result<T, FmpError> {
+    ) -> Result<T, MarketDataError> {
         let resp = self
             .http
             .get(format!("{BASE}/{path}"))
@@ -111,14 +111,14 @@ impl FmpClient {
             .query(&[("apikey", &self.api_key)])
             .send()
             .await
-            .map_err(|e| FmpError::Http(e.without_url()))?; // keeps the key out of logs
+            .map_err(|e| MarketDataError::Http(e.without_url()))?; // keeps the key out of logs
 
         if !resp.status().is_success() {
-            return Err(FmpError::Status(resp.status().as_u16()));
+            return Err(MarketDataError::Status(resp.status().as_u16()));
         }
         resp.json()
             .await
-            .map_err(|e| FmpError::Http(e.without_url()))
+            .map_err(|e| MarketDataError::Http(e.without_url()))
     }
 
     /// Fetches the latest quote for `symbol` from `/quote`.
@@ -130,11 +130,11 @@ impl FmpClient {
     ///
     /// # Errors
     ///
-    /// - [`FmpError::NotFound`] if FMP returns an empty array.
+    /// - [`MarketDataError::NotFound`] if FMP returns an empty array.
     /// - Anything [`get`](Self::get) can return.
-    pub async fn quote(&self, symbol: &str) -> Result<Quote, FmpError> {
+    pub async fn quote(&self, symbol: &str) -> Result<Quote, MarketDataError> {
         let v: Vec<Quote> = self.get("quote", &[("symbol", symbol)]).await?;
-        v.into_iter().next().ok_or(FmpError::NotFound)
+        v.into_iter().next().ok_or(MarketDataError::NotFound)
     }
 
     /// Fetches daily historical prices for `symbol` from FMP.
@@ -143,14 +143,14 @@ impl FmpClient {
     ///
     /// # Errors
     ///
-    /// - [`FmpError::NotFound`] if FMP returns an empty array.
+    /// - [`MarketDataError::NotFound`] if FMP returns an empty array.
     /// - Anything [`get`](Self::get) can return.
     pub async fn historical_prices(
         &self,
         symbol: &str,
         from: Option<&str>,
         to: Option<&str>,
-    ) -> Result<Vec<HistoricalPrice>, FmpError> {
+    ) -> Result<Vec<HistoricalPrice>, MarketDataError> {
         let mut query = vec![("symbol", symbol)];
 
         if let Some(from) = from {
@@ -164,7 +164,7 @@ impl FmpClient {
         let prices: Vec<HistoricalPrice> = self.get("historical-price-eod/full", &query).await?;
 
         if prices.is_empty() {
-            Err(FmpError::NotFound)
+            Err(MarketDataError::NotFound)
         } else {
             Ok(prices)
         }
@@ -174,20 +174,20 @@ impl FmpClient {
     ///
     /// # Errors
     ///
-    /// - [`FmpError::NotFound`] if FMP returns an empty array.
+    /// - [`MarketDataError::NotFound`] if FMP returns an empty array.
     /// - Anything [`get`](Self::get) can return.
-    pub async fn ratios(&self, symbol: &str) -> Result<Vec<Ratios>, FmpError> {
+    pub async fn ratios(&self, symbol: &str) -> Result<Vec<Ratios>, MarketDataError> {
         let v: Vec<Ratios> = self.get("ratios-ttm", &[("symbol", symbol)]).await?;
 
         if v.is_empty() {
-            Err(FmpError::NotFound)
+            Err(MarketDataError::NotFound)
         } else {
             Ok(v)
         }
     }
 
     /// Fetches the latest quarterly income statement for `symbol`.
-    pub async fn income_statement(&self, symbol: &str) -> Result<Vec<IncomeStatement>, FmpError> {
+    pub async fn income_statement(&self, symbol: &str) -> Result<Vec<IncomeStatement>, MarketDataError> {
         let v: Vec<IncomeStatement> = self
             .get(
                 "income-statement",
@@ -196,7 +196,7 @@ impl FmpClient {
             .await?;
 
         if v.is_empty() {
-            Err(FmpError::NotFound)
+            Err(MarketDataError::NotFound)
         } else {
             Ok(v)
         }
@@ -205,7 +205,7 @@ impl FmpClient {
     pub async fn annual_income_statement(
         &self,
         symbol: &str,
-    ) -> Result<Vec<IncomeStatement>, FmpError> {
+    ) -> Result<Vec<IncomeStatement>, MarketDataError> {
         self.get(
             "income-statement",
             &[("symbol", symbol), ("period", "annual"), ("limit", "5")],
@@ -218,7 +218,7 @@ impl FmpClient {
         &self,
         query: &str,
         limit: u32,
-    ) -> Result<Vec<SearchResult>, FmpError> {
+    ) -> Result<Vec<SearchResult>, MarketDataError> {
         self.get(
             "search-symbol",
             &[("query", query), ("limit", &limit.to_string())],

@@ -11,7 +11,7 @@ use axum::{
     routing::get,
     Json, Router,
 };
-use fmp_client::Quote;
+use market_data::Quote;
 use serde::Deserialize;
 
 /// Builds the router for market data routes.

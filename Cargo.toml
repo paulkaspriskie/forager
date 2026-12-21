@@ -2,5 +2,5 @@
 resolver = "3"
 members = [
     "apps/api",
-    "crates/fmp-client"
+    "crates/market-data"
 ]

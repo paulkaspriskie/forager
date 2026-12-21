@@ -21,7 +21,7 @@
 //!    responses. No business logic.
 //! 2. **[`services`]**: own caching and orchestration. Call the FMP client
 //!    only on a cache miss.
-//! 3. **`fmp_client`**: typed HTTP client for FMP. The only code that knows
+//! 3. **`market_data`**: typed HTTP client for FMP. The only code that knows
 //!    about the API key and upstream URLs.
 //!
 //! # Configuration
@@ -64,7 +64,7 @@ mod state;
 /// request.
 mod symbol;
 
-use fmp_client::FmpClient;
+use market_data::MarketDataClient;
 use services::{fundamentals::FundamentalsService, market::MarketService, search::SearchService};
 use state::AppState;
 use std::sync::Arc;
@@ -78,7 +78,7 @@ use tower_http::trace::TraceLayer;
 /// 2. Load environment variables from a `.env` file, if one exists. A
 ///    missing file is logged as a warning, not an error, so the server
 ///    also works with variables set directly in the environment.
-/// 3. Read `FMP_API_KEY` and build a single shared [`FmpClient`].
+/// 3. Read `FMP_API_KEY` and build a single shared [`MarketDataClient`].
 /// 4. Construct the services, each holding its own cache, and bundle them
 ///    into [`AppState`].
 /// 5. Build the router, attach request tracing, and serve on
@@ -107,12 +107,12 @@ async fn main() -> anyhow::Result<()> {
 
     let api_key =
         std::env::var("FMP_API_KEY").map_err(|_| anyhow::anyhow!("FMP_API_KEY must be set"))?;
-    let fmp = FmpClient::new(api_key);
+    let client = MarketDataClient::new(api_key);
 
     let state = AppState {
-        market: Arc::new(MarketService::new(fmp.clone())),
-        fundamentals: Arc::new(FundamentalsService::new(fmp.clone())),
-        search: Arc::new(SearchService::new(fmp)),
+        market: Arc::new(MarketService::new(client.clone())),
+        fundamentals: Arc::new(FundamentalsService::new(client.clone())),
+        search: Arc::new(SearchService::new(client)),
     };
 
     let app = routes::api()

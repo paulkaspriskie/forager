@@ -4,7 +4,7 @@
 //! while historical prices can be cached for longer.
 
 use crate::{error::AppError, symbol::Symbol};
-use fmp_client::{FmpClient, FmpError, HistoricalPrice, Quote};
+use market_data::{MarketDataClient, MarketDataError, HistoricalPrice, Quote};
 use moka::future::Cache;
 use serde::Serialize;
 use std::{sync::Arc, time::Duration};
@@ -18,16 +18,16 @@ pub struct HistoricalData {
 
 /// Fetches and caches market data from FMP.
 pub struct MarketService {
-    fmp: FmpClient,
+    client: MarketDataClient,
     quotes: Cache<Symbol, Quote>,
     history: Cache<(Symbol, Option<String>, Option<String>), Vec<HistoricalPrice>>,
 }
 
 impl MarketService {
     /// Creates a new service backed by the given FMP client.
-    pub fn new(fmp: FmpClient) -> Self {
+    pub fn new(client: MarketDataClient) -> Self {
         Self {
-            fmp,
+            client,
             quotes: Cache::builder()
                 .max_capacity(5_000)
                 .time_to_live(Duration::from_secs(10))
@@ -41,13 +41,13 @@ impl MarketService {
 
     /// Returns the latest quote for `symbol`.
     pub async fn quote(&self, symbol: &Symbol) -> Result<Quote, AppError> {
-        let fmp = self.fmp.clone();
+        let client = self.client.clone();
         let sym = symbol.clone();
 
         self.quotes
-            .try_get_with(symbol.clone(), async move { fmp.quote(sym.as_str()).await })
+            .try_get_with(symbol.clone(), async move { client.quote(sym.as_str()).await })
             .await
-            .map_err(|e: Arc<FmpError>| e.into())
+            .map_err(|e: Arc<MarketDataError>| e.into())
     }
 
     /// Returns daily historical prices for `symbol`.
@@ -60,7 +60,7 @@ impl MarketService {
         from: Option<&str>,
         to: Option<&str>,
     ) -> Result<Vec<HistoricalPrice>, AppError> {
-        let fmp = self.fmp.clone();
+        let client = self.client.clone();
         let sym = symbol.clone();
 
         let from = from.map(str::to_owned);
@@ -70,11 +70,11 @@ impl MarketService {
 
         self.history
             .try_get_with(key, async move {
-                fmp.historical_prices(sym.as_str(), from.as_deref(), to.as_deref())
+                client.historical_prices(sym.as_str(), from.as_deref(), to.as_deref())
                     .await
             })
             .await
-            .map_err(|e: Arc<FmpError>| e.into())
+            .map_err(|e: Arc<MarketDataError>| e.into())
     }
 
     /// Returns daily historical prices and the 20-day average daily volume.
