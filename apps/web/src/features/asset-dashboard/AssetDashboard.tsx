@@ -139,7 +139,7 @@ export default function AssetDashboard() {
             {incomeStatement.length > 0 && (
               <section>
                 <h3>Income Statement</h3>
-                <Table>
+                <Table stickyFirstColumn>
                   <TableHead>
                     <TableRow>
                       <TableHeader>Metric</TableHeader>
