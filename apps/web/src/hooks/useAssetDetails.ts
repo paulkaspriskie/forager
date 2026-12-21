@@ -26,7 +26,7 @@ interface Ratio {
   freeCashFlowPerShareTTM: number;
 }
 
-interface IncomeStatement {
+export interface IncomeStatement {
   date: string;
   symbol: string;
   period: string | null;
