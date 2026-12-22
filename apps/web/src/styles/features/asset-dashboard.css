@@ -79,6 +79,10 @@
       padding: 0.5rem 0;
     }
 
+    & > section > .segmented-control {
+      margin-bottom: 1rem;
+    }
+
     & > section > ul > li {
       padding: 0.4rem 0;
     }

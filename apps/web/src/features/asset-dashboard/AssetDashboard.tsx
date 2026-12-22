@@ -1,51 +1,14 @@
 
 import { useParams } from "react-router";
-import { 
-  BarGraph,
-  Loader,
-  PercentBar,
-  PercentBarSegment,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@moxie-design/react';
+import { Loader, PercentBar, PercentBarSegment } from "@moxie-design/react";
 import AssetChart from "./AssetChart.js";
-import useAssetDetails, {
-  type IncomeStatement,
-} from "../../hooks/useAssetDetails.js";
+import IncomeStatementSection from "./IncomeStatementSection.js";
+import useAssetDetails from "../../hooks/useAssetDetails.js";
 import {
-  formatAbbreviateYear,
   formatNumTwoDecimals,
   formatCompactNumber,
   getNumberColorClass,
 } from "../../utils/index.js";
-
-// Rows of the income statement table, one per metric.
-const INCOME_STATEMENT_METRICS: {
-  label: string;
-  value: (statement: IncomeStatement) => number | null;
-}[] = [
-  { label: "Revenue", value: (statement) => statement.revenue },
-  { label: "Net Income", value: (statement) => statement.netIncome },
-  { label: "Gross Profit", value: (statement) => statement.grossProfit },
-  {
-    label: "Operating Expenses",
-    value: (statement) => statement.operatingExpenses,
-  },
-  { label: "EBITDA", value: (statement) => statement.ebitda },
-  { label: "EPS", value: (statement) => statement.eps },
-];
-
-// Column heading for a quarter, such as "Q4 ’26". Falls back to the
-// statement date when the period or fiscal year is missing.
-function formatQuarter(statement: IncomeStatement): string {
-  if (!statement.period || !statement.fiscalYear) return statement.date;
-
-  return `${statement.period} ${formatAbbreviateYear(statement.fiscalYear)}`;
-}
 
 export default function AssetDashboard() {
   const { symbol } = useParams<{ symbol: string }>();
@@ -59,9 +22,6 @@ export default function AssetDashboard() {
     loading,
     error,
   } = useAssetDetails(symbol);
-
-  // The API returns quarters newest-first; chart them oldest → newest.
-  const quartersChronological = [...incomeStatement].reverse();
 
   return (
     <main className="forager-app__main forager-asset-dashboard">
@@ -136,56 +96,12 @@ export default function AssetDashboard() {
                 </ul>
               </section>
             )}
-            {incomeStatement.length > 0 && (
-              <section>
-                <h3>Income Statement</h3>
-                <Table stickyFirstColumn>
-                  <TableHead>
-                    <TableRow>
-                      <TableHeader>Metric</TableHeader>
-                      {quartersChronological.map((statement) => (
-                        <TableHeader key={statement.date} align="end">
-                          {formatQuarter(statement)}
-                        </TableHeader>
-                      ))}
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {INCOME_STATEMENT_METRICS.map((metric) => (
-                      <TableRow key={metric.label}>
-                        <TableHeader>{metric.label}</TableHeader>
-                        {quartersChronological.map((statement) => (
-                          <TableCell key={statement.date} align="end">
-                            {formatCompactNumber(metric.value(statement))}
-                          </TableCell>
-                        ))}
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-                <BarGraph
-                  labels={quartersChronological.map(
-                    (q) => `${q.period} ${formatAbbreviateYear(q.fiscalYear ?? 0)}`,
-                  )}
-                  datasets={[
-                    {
-                      label: "Revenue",
-                      color: "#2196F3",
-                      values: quartersChronological.map((q) => q.revenue ?? 0),
-                    },
-                    {
-                      label: "Net Income",
-                      color: "#4CAF50",
-                      values: quartersChronological.map((q) => q.netIncome ?? 0),
-                    },
-                    {
-                      label: "Gross Profit",
-                      color: "#FF9800",
-                      values: quartersChronological.map((q) => q.grossProfit ?? 0),
-                    },
-                  ]}
-                />
-              </section>
+            {symbol && incomeStatement.length > 0 && (
+              <IncomeStatementSection
+                key={symbol}
+                symbol={symbol}
+                quarterly={incomeStatement}
+              />
             )}
           </div>
         </>
