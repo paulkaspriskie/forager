@@ -89,7 +89,7 @@
       margin: 0.5rem 0;
     }
 
-    & > section > div.percent-bar {
+    & > section > .mds-percent-bar {
       padding: 0.5rem 0;
     }
 
