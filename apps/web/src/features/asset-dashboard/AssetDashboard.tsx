@@ -58,7 +58,7 @@ export default function AssetDashboard() {
           <div className="forager-asset-dashboard__details">
             <div className="forager-asset-dashboard__details-content">
               {quote && averageVolume20Day !== null && (
-                <section>
+                <section className="forager-asset-dashboard__volume">
                   <h3>Volume</h3>
                   <PercentBar showLabels>
                     <PercentBarSegment
@@ -75,7 +75,7 @@ export default function AssetDashboard() {
                 </section>
               )}
               {ratios.length > 0 && (
-                <section>
+                <section className="forager-asset-dashboard__ratios">
                   <h3>Ratios</h3>
                   <ul>
                     <li>
