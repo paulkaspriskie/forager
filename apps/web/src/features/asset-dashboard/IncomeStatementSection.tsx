@@ -33,9 +33,13 @@ const INCOME_STATEMENT_METRICS: {
   { label: "EPS", value: (statement) => statement.eps },
 ];
 
-// Column heading for a period, such as "Q4 ’26" or "FY ’26". Falls back to
-// the statement date when the period or fiscal year is missing.
-function formatPeriod(statement: IncomeStatement): string {
+// Label for a statement's column and bar: "Q4 ’26" for quarters, "2026" for
+// years. Falls back to the statement date when the data is incomplete.
+function formatPeriod(statement: IncomeStatement, period: Period): string {
+  if (period === "annual") {
+    return statement.fiscalYear ?? statement.date.slice(0, 4);
+  }
+
   if (!statement.period || !statement.fiscalYear) return statement.date;
 
   return `${statement.period} ${formatAbbreviateYear(statement.fiscalYear)}`;
@@ -75,7 +79,7 @@ export default function IncomeStatementSection({
   const chronological = statements ? [...statements].reverse() : [];
 
   return (
-    <section>
+    <section className="forager-asset-dashboard__income-statement">
       <h3>Income Statement</h3>
       <SegmentedControl
         label="Income statement period"
@@ -94,37 +98,8 @@ export default function IncomeStatementSection({
         <p>No income statement data available.</p>
       ) : (
         <>
-          <Table stickyFirstColumn>
-            <TableHead>
-              <TableRow>
-                <TableHeader>Metric</TableHeader>
-                {chronological.map((statement) => (
-                  <TableHeader key={statement.date} align="end">
-                    {formatPeriod(statement)}
-                  </TableHeader>
-                ))}
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {INCOME_STATEMENT_METRICS.map((metric) => (
-                <TableRow key={metric.label}>
-                  <TableHeader>{metric.label}</TableHeader>
-                  {chronological.map((statement) => (
-                    <TableCell key={statement.date} align="end">
-                      {formatCompactNumber(metric.value(statement))}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-          <BarGraph
-            labels={chronological.map((s) =>
-              // Annual bars read better as a plain year ("2021") than "FY ’21".
-              period === "annual"
-                ? (s.fiscalYear ?? s.date.slice(0, 4))
-                : formatPeriod(s),
-            )}
+         <BarGraph
+            labels={chronological.map((s) => formatPeriod(s, period))}
             datasets={[
               {
                 label: "Revenue",
@@ -143,6 +118,30 @@ export default function IncomeStatementSection({
               },
             ]}
           />
+          <Table stickyFirstColumn>
+            <TableHead>
+              <TableRow>
+                <TableHeader>Metric</TableHeader>
+                {chronological.map((statement) => (
+                  <TableHeader key={statement.date} align="end">
+                    {formatPeriod(statement, period)}
+                  </TableHeader>
+                ))}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {INCOME_STATEMENT_METRICS.map((metric) => (
+                <TableRow key={metric.label}>
+                  <TableHeader>{metric.label}</TableHeader>
+                  {chronological.map((statement) => (
+                    <TableCell key={statement.date} align="end">
+                      {formatCompactNumber(metric.value(statement))}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </>
       )}
     </section>

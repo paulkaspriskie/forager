@@ -56,53 +56,55 @@ export default function AssetDashboard() {
           </div>
 
           <div className="forager-asset-dashboard__details">
-            {quote && averageVolume20Day !== null && (
-              <section>
-                <h3>Volume</h3>
-                <PercentBar showLabels>
-                  <PercentBarSegment
-                    label={`Volume: ${formatCompactNumber(quote.volume)}`}
-                    value={quote.volume}
-                    color="#0091EA"
-                  />
-                  <PercentBarSegment
-                    label={`Avg. Volume (20D): ${formatCompactNumber(averageVolume20Day)}`}
-                    value={averageVolume20Day}
-                    color="#80D8FF"
-                  />
-                </PercentBar>
-              </section>
-            )}
-            {ratios.length > 0 && (
-              <section>
-                <h3>Ratios</h3>
-                <ul>
-                  <li>
-                    P/E Ratio (TTM):{" "}
-                    {formatNumTwoDecimals(ratios[0].priceToEarningsRatioTTM)}
-                  </li>
-                  <li>
-                    P/B Ratio (TTM):{" "}
-                    {formatNumTwoDecimals(ratios[0].priceToBookRatioTTM)}
-                  </li>
-                  <li>
-                    D/E Ratio (TTM):{" "}
-                    {formatNumTwoDecimals(ratios[0].debtToEquityRatioTTM)}
-                  </li>
-                  <li>
-                    FCF Per Share:{" "}
-                    {formatNumTwoDecimals(ratios[0].freeCashFlowPerShareTTM)}
-                  </li>
-                </ul>
-              </section>
-            )}
-            {symbol && incomeStatement.length > 0 && (
-              <IncomeStatementSection
-                key={symbol}
-                symbol={symbol}
-                quarterly={incomeStatement}
-              />
-            )}
+            <div className="forager-asset-dashboard__details-content">
+              {quote && averageVolume20Day !== null && (
+                <section>
+                  <h3>Volume</h3>
+                  <PercentBar showLabels>
+                    <PercentBarSegment
+                      label={`Volume: ${formatCompactNumber(quote.volume)}`}
+                      value={quote.volume}
+                      color="#0091EA"
+                    />
+                    <PercentBarSegment
+                      label={`Avg. Volume (20D): ${formatCompactNumber(averageVolume20Day)}`}
+                      value={averageVolume20Day}
+                      color="#80D8FF"
+                    />
+                  </PercentBar>
+                </section>
+              )}
+              {ratios.length > 0 && (
+                <section>
+                  <h3>Ratios</h3>
+                  <ul>
+                    <li>
+                      P/E Ratio (TTM):{" "}
+                      {formatNumTwoDecimals(ratios[0].priceToEarningsRatioTTM)}
+                    </li>
+                    <li>
+                      P/B Ratio (TTM):{" "}
+                      {formatNumTwoDecimals(ratios[0].priceToBookRatioTTM)}
+                    </li>
+                    <li>
+                      D/E Ratio (TTM):{" "}
+                      {formatNumTwoDecimals(ratios[0].debtToEquityRatioTTM)}
+                    </li>
+                    <li>
+                      FCF Per Share:{" "}
+                      {formatNumTwoDecimals(ratios[0].freeCashFlowPerShareTTM)}
+                    </li>
+                  </ul>
+                </section>
+              )}
+              {symbol && incomeStatement.length > 0 && (
+                <IncomeStatementSection
+                  key={symbol}
+                  symbol={symbol}
+                  quarterly={incomeStatement}
+                />
+              )}
+            </div>
           </div>
         </>
       )}
