@@ -90,8 +90,10 @@
     }
 
     & > section.forager-asset-dashboard__ratios > ul {
-      & > li:not(:last-child) {
-        padding: 0 0 0.8rem 0;
+      & > li {
+        display: flex;
+        justify-content: space-between;
+        &:not(:last-child) { padding: 0 0 0.8rem 0; }
       }
     }
 

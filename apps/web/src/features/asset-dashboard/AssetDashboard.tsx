@@ -79,20 +79,20 @@ export default function AssetDashboard() {
                   <h3>Ratios</h3>
                   <ul>
                     <li>
-                      P/E Ratio (TTM):{" "}
-                      {formatNumTwoDecimals(ratios[0].priceToEarningsRatioTTM)}
+                      P/E Ratio (TTM){" "}
+                      <span>{formatNumTwoDecimals(ratios[0].priceToEarningsRatioTTM)}</span>
                     </li>
                     <li>
-                      P/B Ratio (TTM):{" "}
-                      {formatNumTwoDecimals(ratios[0].priceToBookRatioTTM)}
+                      P/B Ratio (TTM){" "}
+                      <span>{formatNumTwoDecimals(ratios[0].priceToBookRatioTTM)}</span>
                     </li>
                     <li>
-                      D/E Ratio (TTM):{" "}
-                      {formatNumTwoDecimals(ratios[0].debtToEquityRatioTTM)}
+                      D/E Ratio (TTM){" "}
+                      <span>{formatNumTwoDecimals(ratios[0].debtToEquityRatioTTM)}</span>
                     </li>
                     <li>
-                      FCF Per Share:{" "}
-                      {formatNumTwoDecimals(ratios[0].freeCashFlowPerShareTTM)}
+                      FCF Per Share{" "}
+                      <span>{formatNumTwoDecimals(ratios[0].freeCashFlowPerShareTTM)}</span>
                     </li>
                   </ul>
                 </section>
