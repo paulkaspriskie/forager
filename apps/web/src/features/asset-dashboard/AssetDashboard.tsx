@@ -41,7 +41,7 @@ export default function AssetDashboard() {
                 <div>
                   <h2>{`${quote.name} (${quote.symbol})`}</h2>
                   <h3>
-                    ${quote.price}
+                    ${formatNumTwoDecimals(quote.price)}
                     <span className={getNumberColorClass(quote.change)}>
                       {formatNumTwoDecimals(quote.change)}
                     </span>
