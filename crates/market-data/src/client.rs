@@ -213,14 +213,35 @@ impl MarketDataClient {
         .await
     }
 
-    /// Searches for symbols using FMP's `/search-symbol` endpoint.
-    pub async fn search_symbols(
+    /// Searches by ticker using FMP's `/search-symbol` endpoint.
+    ///
+    /// Matches ticker text only: `AAPL` finds Apple, `apple` finds nothing.
+    /// No matches is an empty `Vec`, not [`MarketDataError::NotFound`].
+    pub async fn search_by_symbol(
         &self,
         query: &str,
         limit: u32,
     ) -> Result<Vec<SearchResult>, MarketDataError> {
         self.get(
             "search-symbol",
+            &[("query", query), ("limit", &limit.to_string())],
+        )
+        .await
+    }
+
+    /// Searches by company or security name using FMP's `/search-name`
+    /// endpoint.
+    ///
+    /// FMP doesn't put the primary listing first (`apple` returns several
+    /// foreign listings ahead of `AAPL`), so a small `limit` can cut off the
+    /// obvious match. No matches is an empty `Vec`.
+    pub async fn search_by_name(
+        &self,
+        query: &str,
+        limit: u32,
+    ) -> Result<Vec<SearchResult>, MarketDataError> {
+        self.get(
+            "search-name",
             &[("query", query), ("limit", &limit.to_string())],
         )
         .await

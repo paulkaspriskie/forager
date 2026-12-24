@@ -12,6 +12,7 @@
 //! | `GET /api/health`                            | Liveness check               |
 //! | `GET /api/market/quote/:symbol`              | Real-time quote              |
 //! | `GET /api/fundamentals/:symbol/ratios`       | Financial ratios (`period`, `limit`) |
+//! | `GET /api/search`                            | Ticker and name search (`query`, `limit`) |
 //!
 //! # Architecture
 //!

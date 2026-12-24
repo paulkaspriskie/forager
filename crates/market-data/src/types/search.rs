@@ -1,4 +1,4 @@
-//! Search results returned by FMP's symbol search endpoint.
+//! Search results returned by FMP's symbol and name search endpoints.
 
 use serde::{Deserialize, Serialize};
 
